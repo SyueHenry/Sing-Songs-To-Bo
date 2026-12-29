@@ -77,6 +77,25 @@
   </style>
 </head>
 <body class="pb-24">
+  <!-- Private Entry Gate -->
+  <div id="entryGate" class="fixed inset-0 z-[70] hidden items-center justify-center p-5" style="background: radial-gradient(circle at 20% 10%, rgba(255,107,138,0.22), transparent 45%), #141019;">
+    <div class="w-full max-w-xs glass rounded-3xl p-6 text-center space-y-4">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-[#FF6B8A]/15 border border-[#FF6B8A]/30 flex items-center justify-center">
+        <i data-lucide="headphones" class="w-7 h-7 text-[#FF6B8A]"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-bold">Sing Songs To Bo</h1>
+        <p class="text-xs text-[#B6A9BD] mt-1">私人專屬包廂，請輸入通關密碼進入</p>
+      </div>
+      <form id="entryGateForm" class="space-y-3">
+        <input id="entryCodeInput" type="password" autocomplete="off" placeholder="輸入通關密碼" class="w-full text-center tracking-[0.25em] text-base font-bold rounded-2xl bg-[#141019] border border-white/10 px-4 py-3 text-white focus:outline-none focus:border-[#FF6B8A]" />
+        <p id="entryCodeError" class="hidden text-xs text-rose-400">密碼不對喔，這是兩人的專屬包廂～</p>
+        <button type="submit" class="w-full rounded-2xl bg-gradient-to-r from-[#FF6B8A] to-[#FF8E72] py-3 text-sm font-bold text-white shadow-lg shadow-[#FF6B8A]/25 hover:opacity-95 transition">進入包廂</button>
+      </form>
+      <p id="entryHintWrap" class="text-[10px] text-[#B6A9BD]/80">展示模式測試密碼：<span id="entryHintText" class="text-[#F7B955] font-semibold"></span></p>
+    </div>
+  </div>
+
   <div class="mx-auto max-w-lg px-4 pt-4">
     <!-- Top Header -->
     <header class="flex items-center justify-between gap-2 mb-4">
@@ -93,12 +112,15 @@
     <!-- Role Switcher & Points Summary -->
     <section class="glass rounded-2xl p-4 mb-4">
       <div class="flex items-center justify-between gap-3 mb-3">
-        <div class="inline-flex rounded-xl bg-[#141019] p-1 border border-white/5">
-          <button id="roleJudgeBtn" type="button" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">👩‍⚖️ 評審：小波</button>
-          <button id="roleSingerBtn" type="button" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">🎤 歌手：我</button>
+        <div>
+          <div class="text-[10px] text-[#B6A9BD] mb-1">目前視角（切換評審需輸入暗號）</div>
+          <div class="inline-flex rounded-xl bg-[#141019] p-1 border border-white/5">
+            <button id="roleSingerBtn" type="button" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">🎤 歌手：我</button>
+            <button id="roleJudgeBtn" type="button" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">🔒 評審：小波</button>
+          </div>
         </div>
-        <div class="text-right">
-          <div class="text-[11px] text-[#B6A9BD]">目前可用積分</div>
+        <div class="text-right shrink-0">
+          <div class="text-[11px] text-[#B6A9BD]">我的可用積分</div>
           <div class="text-2xl font-bold leading-tight text-[#F7B955]"><span id="availablePoints">0</span> <span class="text-xs font-medium text-[#B6A9BD]">pt</span></div>
         </div>
       </div>
@@ -123,6 +145,8 @@
         <button type="button" data-filter="unrated" class="filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/5 text-[#B6A9BD]">待評分</button>
         <button type="button" data-filter="rated" class="filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/5 text-[#B6A9BD]">已評分</button>
         <button type="button" data-filter="duet" class="filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/5 text-[#B6A9BD]">想合唱</button>
+        <button type="button" data-filter="bo" class="filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/5 text-[#B6A9BD]">小波獻唱</button>
+        <button type="button" data-filter="requests" class="filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/5 text-[#B6A9BD]">點歌許願 <span id="reqCountBadge" class="hidden ml-1 rounded-full bg-[#F7B955] text-[#141019] px-1.5 text-[10px] font-bold">0</span></button>
       </div>
 
       <!-- Featured Vinyl Player -->
@@ -155,6 +179,20 @@
         </div>
       </div>
 
+      <!-- Song Request Panel (shown when filter === 'requests') -->
+      <section id="requestPanel" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold">小波的點歌許願單</h2>
+            <p class="text-[11px] text-[#B6A9BD]">想聽什麼歌都可以丟過來，我來練！</p>
+          </div>
+          <button id="openAddRequestBtn" type="button" class="rounded-xl bg-[#FF6B8A] px-3 py-2 text-xs font-bold text-white flex items-center gap-1 shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>我要點歌
+          </button>
+        </div>
+        <div id="requestList" class="space-y-2.5"></div>
+      </section>
+
       <!-- Song List -->
       <div id="songList" class="space-y-3"></div>
     </main>
@@ -186,8 +224,8 @@
     <main id="tab-upload" class="tab-panel hidden space-y-4">
       <form id="uploadForm" class="glass rounded-3xl p-5 space-y-4">
         <div>
-          <h2 class="text-base font-bold">上傳新錄音檔</h2>
-          <p class="text-xs text-[#B6A9BD]">建議使用手機內建錄音機的 `.m4a` 或 `.mp3` 格式</p>
+          <h2 id="uploadFormTitle" class="text-base font-bold">上傳新錄音檔</h2>
+          <p id="uploadFormSub" class="text-xs text-[#B6A9BD]">建議使用手機內建錄音機的 `.m4a` 或 `.mp3` 格式</p>
         </div>
 
         <div>
@@ -213,7 +251,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-[#B6A9BD] mb-1">給評審的一句話（選填）</label>
+          <label id="uploadNoteLabel" class="block text-xs font-medium text-[#B6A9BD] mb-1">給評審的一句話（選填）</label>
           <textarea id="songNoteInput" rows="2" placeholder="例如：副歌差點斷氣，手下留情～" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#FF6B8A]"></textarea>
         </div>
 
@@ -267,7 +305,7 @@
 
   <!-- Bottom Nav -->
   <nav class="fixed bottom-0 inset-x-0 z-30 glass border-t border-white/10">
-    <div class="mx-auto max-w-lg grid grid-cols-4 px-2 py-1.5">
+    <div id="bottomNavGrid" class="mx-auto max-w-lg grid grid-cols-4 px-2 py-1.5">
       <button type="button" data-tab="songs" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#FF6B8A]">
         <i data-lucide="disc-3" class="w-5 h-5"></i>
         <span class="text-[10px] font-semibold">歌單評分</span>
@@ -276,7 +314,7 @@
         <i data-lucide="gift" class="w-5 h-5"></i>
         <span class="text-[10px] font-semibold">Bonus 池</span>
       </button>
-      <button type="button" data-tab="upload" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#B6A9BD]">
+      <button id="navUploadBtn" type="button" data-tab="upload" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#B6A9BD]">
         <i data-lucide="upload-cloud" class="w-5 h-5"></i>
         <span class="text-[10px] font-semibold">上傳</span>
       </button>
@@ -379,6 +417,60 @@
     </div>
   </div>
 
+  <!-- Judge PIN Modal -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-[#1F1926] border border-white/10 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-[#FF6B8A]/15 flex items-center justify-center">
+            <i data-lucide="lock" class="w-4 h-4 text-[#FF6B8A]"></i>
+          </div>
+          <div>
+            <h3 id="pinModalTitle" class="text-sm font-bold">評審專屬暗號</h3>
+            <p id="pinModalSub" class="text-[11px] text-[#B6A9BD]">防止歌手偷看盲盒內容 👀</p>
+          </div>
+        </div>
+        <button id="closePinModalBtn" type="button" class="rounded-xl p-1.5 bg-white/5 hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="pinForm" class="space-y-3">
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="輸入 4 碼數字" class="w-full text-center tracking-[0.5em] text-xl font-bold rounded-2xl bg-[#141019] border border-white/10 px-4 py-3 text-white focus:outline-none focus:border-[#FF6B8A]" />
+        <input id="pinConfirmInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="再輸入一次確認" class="hidden w-full text-center tracking-[0.5em] text-xl font-bold rounded-2xl bg-[#141019] border border-white/10 px-4 py-3 text-white focus:outline-none focus:border-[#FF6B8A]" />
+        <p id="pinError" class="hidden text-center text-xs text-rose-400">暗號不對喔，只有評審才知道！</p>
+        <button id="pinSubmitBtn" type="submit" class="w-full rounded-2xl bg-[#FF6B8A] py-2.5 text-sm font-bold text-white hover:opacity-95 transition">解鎖評審模式</button>
+      </form>
+      <p id="pinHintWrap" class="text-center text-[10px] text-[#B6A9BD]/80">暗號僅儲存雜湊值，連歌手都看不到喔！</p>
+    </div>
+  </div>
+
+  <!-- Add Song Request Modal -->
+  <div id="requestModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#1F1926] border border-white/10 p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold">許願點歌給歌手</h3>
+        <button id="closeRequestModalBtn" type="button" class="rounded-xl p-2 bg-white/5 hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="requestForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs text-[#B6A9BD] mb-1">想聽的歌名 *</label>
+          <input id="reqTitleInput" type="text" required placeholder="例如：愛你" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#FF6B8A]" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#B6A9BD] mb-1">原唱（選填）</label>
+          <input id="reqArtistInput" type="text" placeholder="例如：陳芳語" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#FF6B8A]" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#B6A9BD] mb-1">點歌備註（選填）</label>
+          <textarea id="reqNoteInput" rows="2" placeholder="例如：我想聽副歌就好～" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#FF6B8A]"></textarea>
+        </div>
+        <button type="submit" class="w-full rounded-2xl bg-[#FF6B8A] py-3 text-sm font-bold text-white">送出點歌許願 🎤</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] hidden rounded-full bg-[#2A2233] border border-white/15 px-4 py-2 text-xs font-medium text-white shadow-xl"></div>
 
@@ -389,13 +481,16 @@
     const APP_CONFIG = {
       SUPABASE_URL: 'https://xlzsiojftwzykhzavhsr.supabase.co',       // 例如: 'https://abcdefg.supabase.co'
       SUPABASE_ANON_KEY: 'sb_publishable_ElEwsgmhpMb5JbGImTvL-w_mUXMra_-',  // 例如: 'sb_publishable_...' 或舊版 anon key
-      STORAGE_BUCKET: 'songs-audio'
+      STORAGE_BUCKET: 'songs-audio',
+      ENTRY_CODE: '0922'      // 兩人專屬包廂通關密碼（填空字串 '' 可關閉門禁）
     };
 
     // State
     let supabaseClient = null;
     let isLive = false;
-    let role = 'judge'; // 'judge' | 'singer'
+    let role = 'singer';      // 預設為歌手視角，切換到評審視角需輸入暗號
+    let judgeUnlocked = false;
+    let judgePinHash = null;  // 由小波本人首次設定，僅存 SHA-256 雜湊值
     let songFilter = 'all';
     let currentSongId = null;
     let selectedSticker = '';
@@ -405,6 +500,8 @@
     let ratings = [];
     let bonuses = [];
     let redemptions = [];
+    let songRequests = [];
+    let fulfillingRequestId = null;
 
     // Starter demo data (only used when Supabase keys are not yet configured)
     function initDemoData() {
@@ -424,8 +521,19 @@
           artist: '周杰倫',
           category: '高音硬唱',
           note: '這首完全是 KTV 考驗肺活量代表',
+          uploader: 'singer',
           audio_path: '',
           created_at: new Date(Date.now() - 86400000).toISOString()
+        },
+        {
+          id: 'demo-3',
+          title: '（範例）小幸運',
+          artist: '田馥甄',
+          category: '隨興清唱',
+          note: '小波隨手唱一段，不用評分純聽～',
+          uploader: 'judge',
+          audio_path: '',
+          created_at: new Date(Date.now() - 3600000 * 6).toISOString()
         }
       ];
       ratings = [
@@ -448,6 +556,16 @@
         { id: 'demo-b3', title: '一起去 KTV 實戰 2 小時', description: '現場開唱＋對唱任務', cost_points: 450, is_mystery: false, is_active: true }
       ];
       redemptions = [];
+      songRequests = [
+        {
+          id: 'demo-req-1',
+          title: '（範例）愛你',
+          artist: '陳芳語',
+          note: 'KTV 必點甜歌，想聽你唱看看副歌！',
+          status: 'pending',
+          created_at: new Date().toISOString()
+        }
+      ];
     }
 
     // Safe localStorage helpers
@@ -483,7 +601,7 @@
 
     function setupSupabase() {
       const saved = getSavedCfg();
-      const url = (APP_CONFIG.SUPABASE_URL || saved?.url || '').trim();
+      const url = (APP_CONFIG.SUPABASE_URL || saved?.url || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
       const key = (APP_CONFIG.SUPABASE_ANON_KEY || saved?.key || '').trim();
 
       const badge = document.getElementById('modeBadge');
@@ -512,11 +630,13 @@
         return;
       }
       try {
-        const [sRes, rRes, bRes, redRes] = await Promise.all([
+        const [sRes, rRes, bRes, redRes, setRes, reqRes] = await Promise.all([
           supabaseClient.from('songs').select('*').order('created_at', { ascending: false }),
           supabaseClient.from('ratings').select('*').order('rated_at', { ascending: true }),
           supabaseClient.from('bonuses').select('*').order('cost_points', { ascending: true }),
-          supabaseClient.from('redemptions').select('*').order('redeemed_at', { ascending: false })
+          supabaseClient.from('redemptions').select('*').order('redeemed_at', { ascending: false }),
+          supabaseClient.from('app_settings').select('value').eq('key', 'judge_pin_hash').maybeSingle(),
+          supabaseClient.from('song_requests').select('*').order('created_at', { ascending: false })
         ]);
         if (sRes.error) throw sRes.error;
         if (rRes.error) throw rRes.error;
@@ -527,6 +647,8 @@
         ratings = rRes.data || [];
         bonuses = bRes.data || [];
         redemptions = redRes.data || [];
+        judgePinHash = (!setRes.error && setRes.data?.value) ? setRes.data.value : null;
+        songRequests = (!reqRes.error && reqRes.data) ? reqRes.data : [];
         renderAll();
       } catch (err) {
         console.error(err);
@@ -539,8 +661,15 @@
       return list.length ? list[list.length - 1] : null;
     }
 
+    function getLatestRatingsList() {
+      const bySong = new Map();
+      ratings.forEach(r => bySong.set(r.song_id, r));
+      return Array.from(bySong.values());
+    }
+
     function getPointsSummary() {
-      const earned = ratings.reduce((sum, r) => sum + Number(r.total_score || 0), 0);
+      const latest = getLatestRatingsList();
+      const earned = latest.reduce((sum, r) => sum + Number(r.total_score || 0), 0);
       const spent = redemptions.reduce((sum, r) => sum + Number(r.points_spent || 0), 0);
       return { earned, spent, available: Math.max(0, earned - spent) };
     }
@@ -549,6 +678,7 @@
       renderRole();
       renderSummary();
       renderSongs();
+      renderRequests();
       renderBonuses();
       renderRedemptions();
       renderStats();
@@ -558,12 +688,38 @@
     function renderRole() {
       const j = document.getElementById('roleJudgeBtn');
       const s = document.getElementById('roleSingerBtn');
-      if (role === 'judge') {
+      const navGrid = document.getElementById('bottomNavGrid');
+      const uploadNav = document.getElementById('navUploadBtn');
+      const addBonusBtn = document.getElementById('openAddBonusBtn');
+      const rateFromPlayerBtn = document.getElementById('openRateFromPlayerBtn');
+
+      if (role === 'judge' && judgeUnlocked) {
+        j.textContent = '👩‍⚖️ 評審：小波';
         j.className = 'role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FF6B8A] text-white transition';
         s.className = 'role-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#B6A9BD] transition';
+        uploadNav.classList.remove('hidden');
+        navGrid.classList.remove('grid-cols-3');
+        navGrid.classList.add('grid-cols-4');
+        addBonusBtn.classList.remove('hidden');
+        const curSong = songs.find(x => x.id === currentSongId);
+        rateFromPlayerBtn.classList.toggle('hidden', curSong?.uploader === 'judge');
+        document.getElementById('uploadFormTitle').textContent = '小波分享一首歌';
+        document.getElementById('uploadFormSub').textContent = '純享聆聽模式，不會進入評分與積分計算 ♪';
+        document.getElementById('uploadNoteLabel').textContent = '想說的一句話（選填）';
+        document.getElementById('uploadSubmitBtn').textContent = '發布給他聽 ♪';
       } else {
+        j.textContent = judgePinHash ? '🔒 評審：小波' : '✨ 評審：小波';
         s.className = 'role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F7B955] text-[#141019] transition';
         j.className = 'role-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#B6A9BD] transition';
+        uploadNav.classList.remove('hidden');
+        navGrid.classList.remove('grid-cols-3');
+        navGrid.classList.add('grid-cols-4');
+        addBonusBtn.classList.add('hidden');
+        rateFromPlayerBtn.classList.add('hidden');
+        document.getElementById('uploadFormTitle').textContent = '上傳新錄音檔';
+        document.getElementById('uploadFormSub').textContent = '建議使用手機內建錄音機的 `.m4a` 或 `.mp3` 格式';
+        document.getElementById('uploadNoteLabel').textContent = '給評審的一句話（選填）';
+        document.getElementById('uploadSubmitBtn').textContent = '發布到評分台';
       }
     }
 
@@ -578,9 +734,9 @@
       const bar = document.getElementById('nextBonusBar');
 
       if (!next) {
-        label.textContent = '還沒設定 Bonus，快去許願池新增！';
+        label.textContent = role === 'judge' ? '還沒設定 Bonus，快去許願池新增！' : '等待小波設定第一個 Bonus 🎁';
         text.textContent = `${available} pt`;
-        bar.style.width = '100%';
+        bar.style.width = '0%';
       } else if (available >= next.cost_points) {
         label.textContent = `已可兌換：${next.title}`;
         text.textContent = `${available} / ${next.cost_points} pt`;
@@ -595,10 +751,23 @@
 
     function renderSongs() {
       const container = document.getElementById('songList');
+      const reqPanel = document.getElementById('requestPanel');
+      const playerCard = document.getElementById('playerCard');
+      if (songFilter === 'requests') {
+        container.classList.add('hidden');
+        playerCard.classList.add('hidden');
+        reqPanel.classList.remove('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+      reqPanel.classList.add('hidden');
+      if (currentSongId) playerCard.classList.remove('hidden');
       const filtered = songs.filter(song => {
+        const isBo = song.uploader === 'judge';
         const r = getSongLatestRating(song.id);
-        if (songFilter === 'unrated') return !r;
-        if (songFilter === 'rated') return !!r;
+        if (songFilter === 'bo') return isBo;
+        if (songFilter === 'unrated') return !isBo && !r;
+        if (songFilter === 'rated') return !isBo && !!r;
         if (songFilter === 'duet') return !!r?.wants_duet;
         return true;
       });
@@ -609,11 +778,17 @@
       }
 
       container.innerHTML = filtered.map(song => {
+        const isBo = song.uploader === 'judge';
         const r = getSongLatestRating(song.id);
         const isCurrent = song.id === currentSongId;
-        const scoreBadge = r
-          ? `<span class="rounded-full bg-[#F7B955]/15 text-[#F7B955] border border-[#F7B955]/30 px-2.5 py-0.5 text-xs font-bold">${r.total_score} 分</span>`
-          : `<span class="rounded-full bg-[#FF6B8A]/15 text-[#FF6B8A] border border-[#FF6B8A]/30 px-2.5 py-0.5 text-[11px] font-semibold">待評分</span>`;
+        const scoreBadge = isBo
+          ? `<span class="rounded-full bg-[#5CE1B8]/15 text-[#5CE1B8] border border-[#5CE1B8]/30 px-2.5 py-0.5 text-[11px] font-semibold">純享聆聽</span>`
+          : (r
+              ? `<span class="rounded-full bg-[#F7B955]/15 text-[#F7B955] border border-[#F7B955]/30 px-2.5 py-0.5 text-xs font-bold">${r.total_score} 分</span>`
+              : `<span class="rounded-full bg-[#FF6B8A]/15 text-[#FF6B8A] border border-[#FF6B8A]/30 px-2.5 py-0.5 text-[11px] font-semibold">待評分</span>`);
+        const boBadge = isBo
+          ? `<span class="rounded-full bg-[#FF6B8A]/20 text-[#FF6B8A] px-2 py-0.5 text-[10px] font-semibold">🎤 小波獻唱</span>`
+          : '';
         const duetBadge = r?.wants_duet
           ? `<span class="rounded-full bg-[#5CE1B8]/15 text-[#5CE1B8] px-2 py-0.5 text-[10px] font-semibold">想合唱</span>`
           : '';
@@ -622,6 +797,7 @@
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                  ${boBadge}
                   <span class="rounded-full bg-white/8 text-[#B6A9BD] px-2 py-0.5 text-[10px]">${escapeHtml(song.category || '歌曲')}</span>
                   ${duetBadge}
                 </div>
@@ -637,9 +813,18 @@
               <button type="button" data-play="${escapeHtml(song.id)}" class="flex-1 rounded-xl bg-white/8 hover:bg-white/15 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                 <i data-lucide="play" class="w-3.5 h-3.5 text-[#FF6B8A]"></i>播放
               </button>
-              <button type="button" data-rate="${escapeHtml(song.id)}" class="flex-1 rounded-xl bg-[#FF6B8A]/90 hover:bg-[#FF6B8A] py-2 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="star" class="w-3.5 h-3.5"></i>${r ? '重新評分' : '去評分'}
-              </button>
+              ${isBo
+                ? `<div class="flex-1 rounded-xl bg-[#5CE1B8]/10 py-2 text-xs text-[#5CE1B8] font-medium flex items-center justify-center gap-1">
+                    <i data-lucide="headphones" class="w-3.5 h-3.5"></i>純享不用評分
+                  </div>`
+                : (role === 'judge' && judgeUnlocked
+                    ? `<button type="button" data-rate="${escapeHtml(song.id)}" class="flex-1 rounded-xl bg-[#FF6B8A]/90 hover:bg-[#FF6B8A] py-2 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="star" class="w-3.5 h-3.5"></i>${r ? '重新評分' : '去評分'}
+                      </button>`
+                    : `<div class="flex-1 rounded-xl bg-white/5 py-2 text-xs text-[#B6A9BD] flex items-center justify-center gap-1">
+                        ${r ? `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#5CE1B8]"></i>已獲 ${r.total_score} 分` : '<i data-lucide="clock" class="w-3.5 h-3.5 text-[#F7B955]"></i>等待小波評分'}
+                      </div>`)
+              }
             </div>
           </article>
         `;
@@ -664,6 +849,9 @@
       document.getElementById('playerArtist').textContent = song.artist || '未填原唱';
       document.getElementById('playerCategory').textContent = song.category || '歌曲';
       document.getElementById('playerNote').textContent = song.note || '';
+      const rateFromPlayerBtn = document.getElementById('openRateFromPlayerBtn');
+      const isBoSong = song.uploader === 'judge';
+      rateFromPlayerBtn.classList.toggle('hidden', isBoSong || !(role === 'judge' && judgeUnlocked));
 
       const audio = document.getElementById('audioEl');
       const hint = document.getElementById('demoAudioHint');
@@ -711,6 +899,130 @@
       }
     }
 
+    function renderRequests() {
+      const pendingCount = songRequests.filter(r => r.status !== 'completed').length;
+      const badge = document.getElementById('reqCountBadge');
+      if (badge) {
+        badge.textContent = pendingCount;
+        badge.classList.toggle('hidden', pendingCount === 0);
+      }
+
+      const addBtn = document.getElementById('openAddRequestBtn');
+      if (addBtn) {
+        addBtn.classList.toggle('hidden', !(role === 'judge' && judgeUnlocked));
+      }
+
+      const container = document.getElementById('requestList');
+      if (!container) return;
+      if (songRequests.length === 0) {
+        container.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-[#B6A9BD]">目前還沒有點歌許願，小波切到評審模式就可以新增喔！</div>`;
+        return;
+      }
+
+      container.innerHTML = songRequests.map(req => {
+        const done = req.status === 'completed';
+        const isJudge = role === 'judge' && judgeUnlocked;
+        return `
+          <article class="glass rounded-2xl p-3.5 ${done ? 'opacity-65' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold truncate">${escapeHtml(req.title)}</h3>
+                <p class="text-xs text-[#B6A9BD] truncate">${escapeHtml(req.artist || '不限原唱')}</p>
+                ${req.note ? `<p class="text-xs text-[#F7B955]/90 mt-1">${escapeHtml(req.note)}</p>` : ''}
+              </div>
+              <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${done ? 'bg-[#5CE1B8]/15 text-[#5CE1B8]' : 'bg-[#FF6B8A]/15 text-[#FF6B8A]'}">
+                ${done ? '已達成 ✓' : '待演唱'}
+              </span>
+            </div>
+            <div class="mt-3 flex gap-2">
+              ${!done && !isJudge
+                ? `<button type="button" data-sing-req="${escapeHtml(req.id)}" class="flex-1 rounded-xl bg-[#F7B955] text-[#141019] py-2 text-xs font-bold hover:opacity-90 transition">🎤 去唱這首</button>`
+                : ''
+              }
+              <button type="button" data-toggle-req="${escapeHtml(req.id)}" class="flex-1 rounded-xl bg-white/8 hover:bg-white/15 py-2 text-xs font-semibold text-[#FAF6F2] transition">
+                ${done ? '改回待演唱' : '標記已唱 ✓'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-sing-req]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const req = songRequests.find(r => r.id === btn.dataset.singReq);
+          if (!req) return;
+          fulfillingRequestId = req.id;
+          document.getElementById('songTitleInput').value = req.title;
+          document.getElementById('songArtistInput').value = req.artist || '';
+          document.getElementById('songCategoryInput').value = '小波點歌';
+          document.getElementById('songNoteInput').value = req.note ? `回應點歌：「${req.note}」` : '回應小波的點歌許願！';
+          switchTab('upload');
+          showToast(`已帶入點歌「${req.title}」，選好音檔即可發布！`);
+        });
+      });
+
+      container.querySelectorAll('[data-toggle-req]').forEach(btn => {
+        btn.addEventListener('click', () => toggleRequestStatus(btn.dataset.toggleReq));
+      });
+    }
+
+    function openRequestModal() {
+      document.getElementById('requestForm').reset();
+      const modal = document.getElementById('requestModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRequestModal() {
+      const modal = document.getElementById('requestModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleRequestSubmit(ev) {
+      ev.preventDefault();
+      const payload = {
+        title: document.getElementById('reqTitleInput').value.trim(),
+        artist: document.getElementById('reqArtistInput').value.trim(),
+        note: document.getElementById('reqNoteInput').value.trim(),
+        status: 'pending'
+      };
+      if (!payload.title) return;
+
+      if (isLive && supabaseClient) {
+        const { error } = await supabaseClient.from('song_requests').insert([payload]);
+        if (error) {
+          showToast('點歌送出失敗：請確認已建立 song_requests 資料表');
+          return;
+        }
+        await loadAllData();
+      } else {
+        songRequests.unshift({ id: 'demo-req-' + Date.now(), ...payload, created_at: new Date().toISOString() });
+        renderAll();
+      }
+      closeRequestModal();
+      showToast(`已許願「${payload.title}」🎤`);
+      if (window.confetti) window.confetti({ particleCount: 40, spread: 55, origin: { y: 0.7 } });
+    }
+
+    async function toggleRequestStatus(reqId, forceStatus = null) {
+      const req = songRequests.find(r => r.id === reqId);
+      if (!req) return;
+      const nextStatus = forceStatus || (req.status === 'completed' ? 'pending' : 'completed');
+      if (isLive && supabaseClient) {
+        const { error } = await supabaseClient.from('song_requests').update({ status: nextStatus }).eq('id', reqId);
+        if (error) {
+          showToast('更新點歌狀態失敗：' + error.message);
+          return;
+        }
+        await loadAllData();
+      } else {
+        req.status = nextStatus;
+        renderAll();
+      }
+      if (!forceStatus) showToast(nextStatus === 'completed' ? '點歌已完成 ✓' : '已改回待演唱');
+    }
+
     function renderBonuses() {
       const { available } = getPointsSummary();
       const container = document.getElementById('bonusList');
@@ -741,10 +1053,12 @@
               </div>
             </div>
             <div class="mt-3 flex gap-2">
-              <button type="button" data-redeem="${escapeHtml(b.id)}" ${canAfford ? '' : 'disabled'} class="flex-1 rounded-xl py-2 text-xs font-bold transition ${canAfford ? 'bg-[#F7B955] text-[#141019] hover:opacity-90' : 'bg-white/8 text-[#B6A9BD] cursor-not-allowed'}">
-                ${canAfford ? '申請兌換' : `還差 ${Math.max(0, b.cost_points - available)} pt`}
-              </button>
-              <button type="button" data-edit-bonus="${escapeHtml(b.id)}" class="rounded-xl bg-white/8 hover:bg-white/15 px-3 py-2 text-xs text-[#FAF6F2]">編輯</button>
+              ${role === 'judge' && judgeUnlocked
+                ? `<button type="button" data-edit-bonus="${escapeHtml(b.id)}" class="flex-1 rounded-xl bg-white/10 hover:bg-white/15 py-2 text-xs font-semibold text-[#FAF6F2] transition">編輯獎勵內容</button>`
+                : `<button type="button" data-redeem="${escapeHtml(b.id)}" ${canAfford ? '' : 'disabled'} class="flex-1 rounded-xl py-2 text-xs font-bold transition ${canAfford ? 'bg-[#F7B955] text-[#141019] hover:opacity-90' : 'bg-white/8 text-[#B6A9BD] cursor-not-allowed'}">
+                    ${canAfford ? '申請兌換' : `還差 ${Math.max(0, b.cost_points - available)} pt`}
+                  </button>`
+              }
             </div>
           </article>
         `;
@@ -766,15 +1080,23 @@
       }
       container.innerHTML = redemptions.map(rd => {
         const done = rd.status === 'completed';
+        const matchedBonus = bonuses.find(b => b.id === rd.bonus_id);
+        const revealedDesc = matchedBonus?.description ? `<div class="text-[11px] text-[#F7B955]/90 mt-0.5">內容：${escapeHtml(matchedBonus.description)}</div>` : '';
         return `
           <div class="flex items-center justify-between gap-2 rounded-xl bg-[#141019]/70 px-3 py-2.5 border border-white/5">
             <div class="min-w-0">
               <div class="text-xs font-semibold truncate">${escapeHtml(rd.bonus_title)}</div>
+              ${revealedDesc}
               <div class="text-[11px] text-[#B6A9BD]">扣除 ${rd.points_spent} pt</div>
             </div>
-            <button type="button" data-toggle-rd="${escapeHtml(rd.id)}" class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${done ? 'bg-[#5CE1B8]/15 text-[#5CE1B8]' : 'bg-[#F7B955]/15 text-[#F7B955]'}">
-              ${done ? '已達成 ✓' : '待核銷（點此完成）'}
-            </button>
+            ${role === 'judge' && judgeUnlocked
+              ? `<button type="button" data-toggle-rd="${escapeHtml(rd.id)}" class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${done ? 'bg-[#5CE1B8]/15 text-[#5CE1B8]' : 'bg-[#F7B955]/15 text-[#F7B955]'}">
+                  ${done ? '已達成 ✓' : '點此核銷'}
+                </button>`
+              : `<span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${done ? 'bg-[#5CE1B8]/15 text-[#5CE1B8]' : 'bg-[#F7B955]/15 text-[#F7B955]'}">
+                  ${done ? '已達成 ✓' : '待小波核銷'}
+                </span>`
+            }
           </div>
         `;
       }).join('');
@@ -785,23 +1107,24 @@
     }
 
     function renderStats() {
+      const latestRatings = getLatestRatingsList();
       const { earned } = getPointsSummary();
-      const avg = ratings.length
-        ? (ratings.reduce((s, r) => s + Number(r.total_score || 0), 0) / ratings.length).toFixed(1)
+      const avg = latestRatings.length
+        ? (latestRatings.reduce((s, r) => s + Number(r.total_score || 0), 0) / latestRatings.length).toFixed(1)
         : '-';
-      const duets = ratings.filter(r => r.wants_duet).length;
+      const duets = latestRatings.filter(r => r.wants_duet).length;
 
       document.getElementById('statTotalEarned').textContent = earned;
       document.getElementById('statAvgScore').textContent = avg;
       document.getElementById('statDuetCount').textContent = duets;
 
       // Badges
-      const maxScore = ratings.reduce((m, r) => Math.max(m, Number(r.total_score || 0)), 0);
+      const maxScore = latestRatings.reduce((m, r) => Math.max(m, Number(r.total_score || 0)), 0);
       const badgeData = [
-        { title: '初登場歌手', desc: '上傳至少 1 首錄音', ok: songs.length >= 1, icon: 'mic' },
+        { title: '初登場歌手', desc: '上傳至少 1 首錄音', ok: songs.filter(s => s.uploader !== 'judge').length >= 1, icon: 'mic' },
         { title: '突破 90 分', desc: '單曲評分達 90 以上', ok: maxScore >= 90, icon: 'flame' },
         { title: '合唱預備軍', desc: '獲得「想合唱」標記', ok: duets >= 1, icon: 'music' },
-        { title: '連唱挑戰者', desc: '累積上傳 3 首以上', ok: songs.length >= 3, icon: 'trophy' }
+        { title: '連唱挑戰者', desc: '累積上傳 3 首以上', ok: songs.filter(s => s.uploader !== 'judge').length >= 3, icon: 'trophy' }
       ];
       document.getElementById('badgeGrid').innerHTML = badgeData.map(b => `
         <div class="rounded-2xl p-3 border ${b.ok ? 'bg-[#F7B955]/10 border-[#F7B955]/35' : 'bg-white/5 border-white/5 opacity-55'}">
@@ -816,11 +1139,11 @@
       // Chart.js
       const canvas = document.getElementById('scoreChart');
       if (!canvas || !window.Chart) return;
-      const labels = ratings.map((r, i) => {
+      const labels = latestRatings.map((r, i) => {
         const s = songs.find(x => x.id === r.song_id);
         return s ? s.title.replace('（範例）', '').slice(0, 6) : `第${i + 1}首`;
       });
-      const data = ratings.map(r => Number(r.total_score || 0));
+      const data = latestRatings.map(r => Number(r.total_score || 0));
 
       if (scoreChartInstance) scoreChartInstance.destroy();
       scoreChartInstance = new Chart(canvas, {
@@ -864,7 +1187,7 @@
 
     function openRateModal(songId) {
       const song = songs.find(s => s.id === songId);
-      if (!song) return;
+      if (!song || song.uploader === 'judge') return;
       ratingSongId = song.id;
       const existing = getSongLatestRating(song.id);
 
@@ -905,20 +1228,28 @@
         wants_duet: document.getElementById('wantsDuetInput').checked
       };
 
+      const existing = getSongLatestRating(ratingSongId);
       if (isLive && supabaseClient) {
-        const { error } = await supabaseClient.from('ratings').insert([payload]);
-        if (error) {
-          showToast('評分儲存失敗：' + error.message);
+        const res = existing
+          ? await supabaseClient.from('ratings').update({ ...payload, rated_at: new Date().toISOString() }).eq('id', existing.id)
+          : await supabaseClient.from('ratings').insert([payload]);
+        if (res.error) {
+          showToast('評分儲存失敗：' + res.error.message);
           return;
         }
         await loadAllData();
       } else {
-        ratings.push({
-          id: 'demo-r-' + Date.now(),
+        const newRec = {
+          id: existing ? existing.id : 'demo-r-' + Date.now(),
           ...payload,
           total_score: payload.score_pitch + payload.score_emotion + payload.score_vibe,
           rated_at: new Date().toISOString()
-        });
+        };
+        if (existing) {
+          ratings = ratings.map(r => r.id === existing.id ? newRec : r);
+        } else {
+          ratings.push(newRec);
+        }
         renderAll();
       }
 
@@ -981,7 +1312,9 @@
       showToast('已更新 Bonus 許願池');
     }
 
+    let isRedeeming = false;
     async function redeemBonus(bonusId) {
+      if (isRedeeming) return;
       const b = bonuses.find(x => x.id === bonusId);
       if (!b) return;
       const { available } = getPointsSummary();
@@ -996,16 +1329,21 @@
         points_spent: b.cost_points,
         status: 'pending'
       };
-      if (isLive && supabaseClient) {
-        const { error } = await supabaseClient.from('redemptions').insert([payload]);
-        if (error) {
-          showToast('兌換失敗：' + error.message);
-          return;
+      isRedeeming = true;
+      try {
+        if (isLive && supabaseClient) {
+          const { error } = await supabaseClient.from('redemptions').insert([payload]);
+          if (error) {
+            showToast('兌換失敗：' + error.message);
+            return;
+          }
+          await loadAllData();
+        } else {
+          redemptions.unshift({ id: 'demo-rd-' + Date.now(), ...payload, redeemed_at: new Date().toISOString() });
+          renderAll();
         }
-        await loadAllData();
-      } else {
-        redemptions.unshift({ id: 'demo-rd-' + Date.now(), ...payload, redeemed_at: new Date().toISOString() });
-        renderAll();
+      } finally {
+        isRedeeming = false;
       }
       if (window.confetti) window.confetti({ particleCount: 90, spread: 80, origin: { y: 0.65 } });
       showToast(`🎉 已申請兌換「${b.title}」！`);
@@ -1049,6 +1387,10 @@
             showToast('請先選擇要上傳的錄音檔');
             return;
           }
+          if (file.size > 50 * 1024 * 1024) {
+            showToast('檔案超過 50 MB 上限，請壓縮或改用 .m4a 再上傳');
+            return;
+          }
           const ext = (file.name.split('.').pop() || 'm4a').toLowerCase().replace(/[^a-z0-9]/g, '');
           const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
           const upRes = await supabaseClient.storage.from(APP_CONFIG.STORAGE_BUCKET).upload(fileName, file, {
@@ -1058,10 +1400,15 @@
           if (upRes.error) throw upRes.error;
           audioPath = fileName;
 
-          const dbRes = await supabaseClient.from('songs').insert([{ title, artist, category, note, audio_path: audioPath }]);
+          const uploader = (role === 'judge' && judgeUnlocked) ? 'judge' : 'singer';
+          let dbRes = await supabaseClient.from('songs').insert([{ title, artist, category, note, audio_path: audioPath, uploader }]);
+          if (dbRes.error && String(dbRes.error.message || '').includes('uploader')) {
+            dbRes = await supabaseClient.from('songs').insert([{ title, artist, category, note, audio_path: audioPath }]);
+          }
           if (dbRes.error) throw dbRes.error;
           await loadAllData();
         } else {
+          const uploader = (role === 'judge' && judgeUnlocked) ? 'judge' : 'singer';
           if (file) audioPath = URL.createObjectURL(file);
           songs.unshift({
             id: 'demo-' + Date.now(),
@@ -1069,23 +1416,28 @@
             artist,
             category,
             note,
+            uploader,
             audio_path: audioPath,
             created_at: new Date().toISOString()
           });
           renderAll();
         }
 
+        if (fulfillingRequestId) {
+          await toggleRequestStatus(fulfillingRequestId, 'completed');
+          fulfillingRequestId = null;
+        }
         document.getElementById('uploadForm').reset();
         document.getElementById('fileNameLabel').textContent = '點擊選擇手機錄音檔';
         document.getElementById('uploadPreviewAudio').classList.add('hidden');
         switchTab('songs');
-        showToast('新歌已發布，快請小波來評分！');
+        showToast((role === 'judge' && judgeUnlocked) ? '已發布小波獻唱，純享聆聽中 ♪' : '新歌已發布，快請小波來評分！');
       } catch (err) {
         console.error(err);
         showToast('上傳失敗：' + (err.message || '請確認 Storage Bucket 設定'));
       } finally {
         btn.disabled = false;
-        btn.textContent = '發布到評分台';
+        btn.textContent = (role === 'judge' && judgeUnlocked) ? '發布給他聽 ♪' : '發布到評分台';
       }
     }
 
@@ -1114,9 +1466,104 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // Roles
-      document.getElementById('roleJudgeBtn').addEventListener('click', () => { role = 'judge'; renderAll(); });
-      document.getElementById('roleSingerBtn').addEventListener('click', () => { role = 'singer'; renderAll(); });
+      // Roles & Judge Self-Set SHA-256 PIN lock
+      async function sha256Hex(text) {
+        if (window.crypto?.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        return btoa(unescape(encodeURIComponent('sstb:' + text)));
+      }
+
+      function openPinModal() {
+        const isSetup = !judgePinHash;
+        document.getElementById('pinModalTitle').textContent = isSetup ? '設定評審專屬暗號' : '輸入評審專屬暗號';
+        document.getElementById('pinModalSub').textContent = isSetup
+          ? '由小波自己設定，連歌手都看不到 👀'
+          : '防止歌手偷看盲盒內容 👀';
+        document.getElementById('pinSubmitBtn').textContent = isSetup ? '設定並進入評審模式' : '解鎖評審模式';
+        document.getElementById('pinConfirmInput').classList.toggle('hidden', !isSetup);
+        document.getElementById('pinHintWrap').classList.toggle('hidden', !isSetup);
+        document.getElementById('pinError').classList.add('hidden');
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinConfirmInput').value = '';
+        const modal = document.getElementById('pinModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => document.getElementById('pinInput').focus(), 80);
+      }
+      function closePinModal() {
+        const modal = document.getElementById('pinModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      document.getElementById('closePinModalBtn').addEventListener('click', closePinModal);
+      document.getElementById('pinForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('pinInput').value.trim();
+        const errEl = document.getElementById('pinError');
+        if (!/^\d{4}$/.test(entered)) {
+          errEl.textContent = '請輸入 4 碼純數字喔！';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const hashed = await sha256Hex('sstb_v1_' + entered);
+
+        if (!judgePinHash) {
+          const confirmed = document.getElementById('pinConfirmInput').value.trim();
+          if (entered !== confirmed) {
+            errEl.textContent = '兩次輸入的暗號不一樣，再試一次～';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (isLive && supabaseClient) {
+            const { error } = await supabaseClient
+              .from('app_settings')
+              .upsert({ key: 'judge_pin_hash', value: hashed }, { onConflict: 'key' });
+            if (error) {
+              errEl.textContent = '儲存暗號失敗：請確認已建立 app_settings 資料表';
+              errEl.classList.remove('hidden');
+              return;
+            }
+          }
+          judgePinHash = hashed;
+          judgeUnlocked = true;
+          role = 'judge';
+          closePinModal();
+          renderAll();
+          showToast('已設好妳的專屬暗號！👩‍⚖️');
+        } else {
+          if (hashed === judgePinHash) {
+            judgeUnlocked = true;
+            role = 'judge';
+            closePinModal();
+            renderAll();
+            showToast('已解鎖評審模式 👩‍⚖️');
+          } else {
+            errEl.textContent = '暗號不對喔，只有小波本人才知道！';
+            errEl.classList.remove('hidden');
+            document.getElementById('pinInput').value = '';
+            document.getElementById('pinInput').focus();
+          }
+        }
+      });
+
+      document.getElementById('roleJudgeBtn').addEventListener('click', () => {
+        if (judgeUnlocked) {
+          role = 'judge';
+          renderAll();
+        } else {
+          openPinModal();
+        }
+      });
+      document.getElementById('roleSingerBtn').addEventListener('click', () => {
+        if (role === 'judge') {
+          judgeUnlocked = false;
+          showToast('已切回歌手視角並重新上鎖 🔒');
+        }
+        role = 'singer';
+        renderAll();
+      });
 
       // Filters
       document.querySelectorAll('.filter-pill').forEach(pill => {
@@ -1170,8 +1617,70 @@
       });
       document.getElementById('uploadForm').addEventListener('submit', handleUploadSubmit);
 
+      // Request modal
+      document.getElementById('openAddRequestBtn').addEventListener('click', openRequestModal);
+      document.getElementById('closeRequestModalBtn').addEventListener('click', closeRequestModal);
+      document.getElementById('requestForm').addEventListener('submit', handleRequestSubmit);
+
       setupSupabase();
-      loadAllData();
+
+      // Entry gate (lightweight shared passcode check)
+      function checkEntryGate() {
+        const code = String(APP_CONFIG.ENTRY_CODE || '').trim();
+        const gate = document.getElementById('entryGate');
+        const hintWrap = document.getElementById('entryHintWrap');
+        if (!code) {
+          gate.classList.add('hidden');
+          gate.classList.remove('flex');
+          return true;
+        }
+        let unlocked = false;
+        try {
+          const urlCode = new URLSearchParams(window.location.search).get('k');
+          if (urlCode && urlCode === code) {
+            localStorage.setItem('sstb_entry_ok', code);
+            unlocked = true;
+          } else if (localStorage.getItem('sstb_entry_ok') === code) {
+            unlocked = true;
+          }
+        } catch {}
+
+        if (unlocked) {
+          gate.classList.add('hidden');
+          gate.classList.remove('flex');
+          return true;
+        } else {
+          if (isLive) hintWrap.classList.add('hidden');
+          else {
+            hintWrap.classList.remove('hidden');
+            document.getElementById('entryHintText').textContent = code;
+          }
+          gate.classList.remove('hidden');
+          gate.classList.add('flex');
+          return false;
+        }
+      }
+      document.getElementById('entryGateForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const val = document.getElementById('entryCodeInput').value.trim();
+        const code = String(APP_CONFIG.ENTRY_CODE || '').trim();
+        if (val === code) {
+          try { localStorage.setItem('sstb_entry_ok', code); } catch {}
+          document.getElementById('entryGate').classList.add('hidden');
+          document.getElementById('entryGate').classList.remove('flex');
+          document.getElementById('entryCodeError').classList.add('hidden');
+          await loadAllData();
+          showToast('歡迎進入專屬包廂 🎧');
+        } else {
+          document.getElementById('entryCodeError').classList.remove('hidden');
+          document.getElementById('entryCodeInput').value = '';
+          document.getElementById('entryCodeInput').focus();
+        }
+      });
+
+      if (checkEntryGate()) {
+        loadAllData();
+      }
       if (window.lucide) window.lucide.createIcons();
     });
   </script>
