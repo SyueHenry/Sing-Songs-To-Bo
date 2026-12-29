@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#16121A" />
+  <title>Sing Songs To Bo｜專屬 KTV 評分 Bonus 台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #141019;
+      --surface: #1F1926;
+      --surface-2: #2A2233;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #FAF6F2;
+      --muted: #B6A9BD;
+      --pink: #FF6B8A;
+      --amber: #F7B955;
+      --mint: #5CE1B8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(255, 107, 138, 0.16), transparent 42%),
+        radial-gradient(circle at 90% 10%, rgba(247, 185, 85, 0.12), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(31, 25, 38, 0.86);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .vinyl {
+      background:
+        radial-gradient(circle at center, #1f1926 0 18%, #ff6b8a 18% 20%, #1a1520 20% 24%, #2c2435 24% 25%, #16111c 25% 42%, #292132 42% 43%, #141019 43% 60%, #261f2e 60% 61%, #141019 61% 100%);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45), inset 0 0 0 2px rgba(255,255,255,0.06);
+    }
+    .vinyl-spin { animation: spin 7s linear infinite; }
+    .vinyl-paused { animation-play-state: paused; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #33293F;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--pink);
+      border: 3px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(255, 107, 138, 0.5);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="pb-24">
+  <div class="mx-auto max-w-lg px-4 pt-4">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-2 mb-4">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg font-bold tracking-tight truncate">Sing Songs To Bo</h1>
+          <span id="modeBadge" class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30">展示模式</span>
+        </div>
+        <p class="text-xs text-[#B6A9BD]">每唱一首就評分，集滿解鎖專屬 Bonus</p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="openSettingsBtn" type="button" class="rounded-xl p-2 glass hover:bg-white/10 transition" title="連線設定">
+          <i data-lucide="settings" class="w-4 h-4 text-[#B6A9BD]"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Role Switcher & Points Summary -->
+    <section class="glass rounded-2xl p-4 mb-4">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div class="inline-flex rounded-xl bg-[#141019] p-1 border border-white/5">
+          <button id="roleJudgeBtn" type="button" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">👩‍⚖️ 評審：小波</button>
+          <button id="roleSingerBtn" type="button" class="role-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">🎤 歌手：我</button>
+        </div>
+        <div class="text-right">
+          <div class="text-[11px] text-[#B6A9BD]">目前可用積分</div>
+          <div class="text-2xl font-bold leading-tight text-[#F7B955]"><span id="availablePoints">0</span> <span class="text-xs font-medium text-[#B6A9BD]">pt</span></div>
+        </div>
+      </div>
+
+      <!-- Next Bonus Progress -->
+      <div id="nextBonusBox" class="rounded-xl bg-[#141019]/70 px-3 py-2.5 border border-white/5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span id="nextBonusLabel" class="text-[#FAF6F2] font-medium truncate pr-2">距離下一個 Bonus</span>
+          <span id="nextBonusText" class="text-[#FF6B8A] font-semibold shrink-0">0 / 0</span>
+        </div>
+        <div class="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+          <div id="nextBonusBar" class="h-full rounded-full bg-gradient-to-r from-[#FF6B8A] to-[#F7B955] transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: SONGS & PLAYER -->
+    <main id="tab-songs" class="tab-panel space-y-4">
+      <!-- Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" data-filter="all" class="filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium bg-[#FF6B8A] text-white">全部歌曲</button>
+        <button type="button" data-filter="unrated" class="filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/5 text-[#B6A9BD]">待評分</button>
+        <button type="button" data-filter="rated" class="filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/5 text-[#B6A9BD]">已評分</button>
+        <button type="button" data-filter="duet" class="filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium bg-white/5 text-[#B6A9BD]">想合唱</button>
+      </div>
+
+      <!-- Featured Vinyl Player -->
+      <div id="playerCard" class="glass rounded-3xl p-4 hidden">
+        <div class="flex items-center gap-4">
+          <div id="vinylDisc" class="vinyl vinyl-spin vinyl-paused w-20 h-20 rounded-full shrink-0 flex items-center justify-center">
+            <div class="w-4 h-4 rounded-full bg-[#FAF6F2]"></div>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span id="playerCategory" class="rounded-full bg-[#FF6B8A]/15 text-[#FF6B8A] px-2 py-0.5 text-[10px] font-semibold"></span>
+            </div>
+            <h2 id="playerTitle" class="text-base font-bold truncate">尚未選取歌曲</h2>
+            <p id="playerArtist" class="text-xs text-[#B6A9BD] truncate"></p>
+            <p id="playerNote" class="text-xs text-[#F7B955]/90 mt-1 line-clamp-2"></p>
+          </div>
+        </div>
+        <div class="mt-3">
+          <audio id="audioEl" controls class="w-full h-10" preload="metadata"></audio>
+          <div id="demoAudioHint" class="hidden mt-2 flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2 text-[11px] text-[#B6A9BD]">
+            <span>展示範例無真實音檔，可按右側試聽簡易示範旋律</span>
+            <button id="playDemoToneBtn" type="button" class="shrink-0 rounded-lg bg-[#FF6B8A] px-2.5 py-1 text-white font-semibold">試聽範例</button>
+          </div>
+        </div>
+        <div class="mt-3 flex gap-2">
+          <button id="openRateFromPlayerBtn" type="button" class="flex-1 rounded-xl bg-[#FF6B8A] py-2.5 text-sm font-bold text-white hover:opacity-95 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="star" class="w-4 h-4"></i>
+            <span>為這首歌評分</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Song List -->
+      <div id="songList" class="space-y-3"></div>
+    </main>
+
+    <!-- TAB 2: BONUS WISHLIST -->
+    <main id="tab-bonus" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold">Bonus 許願池</h2>
+          <p class="text-xs text-[#B6A9BD]">小波可自由新增或編輯獎勵內容與分數</p>
+        </div>
+        <button id="openAddBonusBtn" type="button" class="rounded-xl bg-[#FF6B8A] px-3.5 py-2 text-xs font-bold text-white flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i>新增獎勵
+        </button>
+      </div>
+
+      <div id="bonusList" class="space-y-3"></div>
+
+      <!-- Redemptions -->
+      <section class="glass rounded-2xl p-4">
+        <h3 class="text-sm font-bold mb-3 flex items-center gap-1.5">
+          <i data-lucide="gift" class="w-4 h-4 text-[#F7B955]"></i>兌換紀錄
+        </h3>
+        <div id="redemptionList" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- TAB 3: UPLOAD (SINGER) -->
+    <main id="tab-upload" class="tab-panel hidden space-y-4">
+      <form id="uploadForm" class="glass rounded-3xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold">上傳新錄音檔</h2>
+          <p class="text-xs text-[#B6A9BD]">建議使用手機內建錄音機的 `.m4a` 或 `.mp3` 格式</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#B6A9BD] mb-1">歌名 *</label>
+          <input id="songTitleInput" type="text" required placeholder="例如：以後別做朋友" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#FF6B8A]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#B6A9BD] mb-1">原唱</label>
+            <input id="songArtistInput" type="text" placeholder="例如：周興哲" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#FF6B8A]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#B6A9BD] mb-1">挑戰標籤</label>
+            <select id="songCategoryInput" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#FF6B8A]">
+              <option value="KTV榜單必點">KTV榜單必點</option>
+              <option value="深情抒情">深情抒情</option>
+              <option value="高音硬唱">高音硬唱</option>
+              <option value="小波點歌">小波點歌</option>
+              <option value="隨興清唱">隨興清唱</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#B6A9BD] mb-1">給評審的一句話（選填）</label>
+          <textarea id="songNoteInput" rows="2" placeholder="例如：副歌差點斷氣，手下留情～" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#FF6B8A]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-[#B6A9BD] mb-1">選擇音檔（.m4a / .mp3 / .wav）</label>
+          <label class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 bg-[#141019]/70 px-4 py-6 cursor-pointer hover:border-[#FF6B8A]/60 transition">
+            <i data-lucide="mic" class="w-6 h-6 text-[#FF6B8A] mb-1.5"></i>
+            <span id="fileNameLabel" class="text-xs text-[#FAF6F2] font-medium">點擊選擇手機錄音檔</span>
+            <span class="text-[11px] text-[#B6A9BD] mt-0.5">單檔上限 50 MB</span>
+            <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
+          </label>
+          <audio id="uploadPreviewAudio" controls class="w-full mt-2.5 hidden h-10"></audio>
+        </div>
+
+        <button id="uploadSubmitBtn" type="submit" class="w-full rounded-2xl bg-gradient-to-r from-[#FF6B8A] to-[#FF8E72] py-3 text-sm font-bold text-white shadow-lg shadow-[#FF6B8A]/25 hover:opacity-95 transition">
+          發布到評分台
+        </button>
+      </form>
+    </main>
+
+    <!-- TAB 4: STATS & BADGES -->
+    <main id="tab-stats" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="glass rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-[#B6A9BD]">累計總分</div>
+          <div id="statTotalEarned" class="text-xl font-bold text-[#F7B955] mt-0.5">0</div>
+        </div>
+        <div class="glass rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-[#B6A9BD]">平均分數</div>
+          <div id="statAvgScore" class="text-xl font-bold text-[#FF6B8A] mt-0.5">-</div>
+        </div>
+        <div class="glass rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-[#B6A9BD]">想合唱曲數</div>
+          <div id="statDuetCount" class="text-xl font-bold text-[#5CE1B8] mt-0.5">0</div>
+        </div>
+      </div>
+
+      <section class="glass rounded-2xl p-4">
+        <h3 class="text-sm font-bold mb-2">歷屆評分走勢</h3>
+        <div class="relative h-56 w-full">
+          <canvas id="scoreChart"></canvas>
+        </div>
+      </section>
+
+      <section class="glass rounded-2xl p-4">
+        <h3 class="text-sm font-bold mb-3">成就徽章</h3>
+        <div id="badgeGrid" class="grid grid-cols-2 gap-2.5"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 glass border-t border-white/10">
+    <div class="mx-auto max-w-lg grid grid-cols-4 px-2 py-1.5">
+      <button type="button" data-tab="songs" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#FF6B8A]">
+        <i data-lucide="disc-3" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">歌單評分</span>
+      </button>
+      <button type="button" data-tab="bonus" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#B6A9BD]">
+        <i data-lucide="gift" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Bonus 池</span>
+      </button>
+      <button type="button" data-tab="upload" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#B6A9BD]">
+        <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">上傳</span>
+      </button>
+      <button type="button" data-tab="stats" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#B6A9BD]">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">戰績</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Rating Modal -->
+  <div id="rateModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#1F1926] border border-white/10 p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-bold">評審打分卡</h3>
+          <p id="rateSongName" class="text-xs text-[#B6A9BD]"></p>
+        </div>
+        <button id="closeRateModalBtn" type="button" class="rounded-xl p-2 bg-white/5 hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="rateForm" class="space-y-4">
+        <div class="rounded-2xl bg-[#141019] p-3.5 text-center border border-white/5">
+          <div class="text-[11px] text-[#B6A9BD]">本首總分</div>
+          <div class="text-4xl font-bold text-[#F7B955]"><span id="rateTotalPreview">80</span><span class="text-sm text-[#B6A9BD] ml-1">/ 100</span></div>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span>音準（最高 40）</span><span id="pitchVal" class="font-bold text-[#FF6B8A]">32</span></div>
+            <input id="pitchRange" type="range" min="0" max="40" value="32" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span>情感投入（最高 30）</span><span id="emotionVal" class="font-bold text-[#FF6B8A]">24</span></div>
+            <input id="emotionRange" type="range" min="0" max="30" value="24" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span>選歌／氛圍加分（最高 30）</span><span id="vibeVal" class="font-bold text-[#FF6B8A]">24</span></div>
+            <input id="vibeRange" type="range" min="0" max="30" value="24" />
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs text-[#B6A9BD] mb-1.5">快捷貼紙</div>
+          <div id="stickerPicker" class="flex flex-wrap gap-1.5">
+            <button type="button" data-sticker="原唱本人？" class="sticker-btn rounded-full px-3 py-1 text-xs bg-white/5 border border-white/10">原唱本人？</button>
+            <button type="button" data-sticker="KTV 主場" class="sticker-btn rounded-full px-3 py-1 text-xs bg-white/5 border border-white/10">KTV 主場</button>
+            <button type="button" data-sticker="破音好可愛" class="sticker-btn rounded-full px-3 py-1 text-xs bg-white/5 border border-white/10">破音好可愛</button>
+            <button type="button" data-sticker="這首我也會！" class="sticker-btn rounded-full px-3 py-1 text-xs bg-white/5 border border-white/10">這首我也會！</button>
+            <button type="button" data-sticker="可以再聽一遍" class="sticker-btn rounded-full px-3 py-1 text-xs bg-white/5 border border-white/10">可以再聽一遍</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-[#B6A9BD] mb-1">評審講評（毒舌或鼓勵都行）</label>
+          <textarea id="rateCommentInput" rows="2" placeholder="寫一句你的真實感想…" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FF6B8A]"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2.5 rounded-xl bg-[#5CE1B8]/10 border border-[#5CE1B8]/25 px-3.5 py-2.5 cursor-pointer">
+          <input id="wantsDuetInput" type="checkbox" class="w-4 h-4 accent-[#5CE1B8]" />
+          <span class="text-xs font-medium text-[#5CE1B8]">這首我想跟你去 KTV 合唱！</span>
+        </label>
+
+        <button type="submit" class="w-full rounded-2xl bg-[#FF6B8A] py-3 text-sm font-bold text-white">送出評分並累加積分</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Bonus Modal -->
+  <div id="bonusModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#1F1926] border border-white/10 p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="bonusModalTitle" class="text-base font-bold">新增自定義 Bonus</h3>
+        <button id="closeBonusModalBtn" type="button" class="rounded-xl p-2 bg-white/5 hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="bonusForm" class="space-y-3.5">
+        <input id="bonusEditId" type="hidden" />
+        <div>
+          <label class="block text-xs text-[#B6A9BD] mb-1">獎勵名稱 *</label>
+          <input id="bonusTitleInput" type="text" required placeholder="例如：指定一首我來唱給你聽" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#FF6B8A]" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#B6A9BD] mb-1">所需積分 *</label>
+          <input id="bonusCostInput" type="number" min="10" step="10" required value="150" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#FF6B8A]" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#B6A9BD] mb-1">補充說明（選填）</label>
+          <textarea id="bonusDescInput" rows="2" placeholder="規則、小條件或備註…" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#FF6B8A]"></textarea>
+        </div>
+        <label class="flex items-center gap-2.5 rounded-xl bg-[#F7B955]/10 border border-[#F7B955]/25 px-3.5 py-2.5 cursor-pointer">
+          <input id="bonusMysteryInput" type="checkbox" class="w-4 h-4 accent-[#F7B955]" />
+          <span class="text-xs font-medium text-[#F7B955]">設為「神秘盲盒獎」（兌換前不劇透說明）</span>
+        </label>
+        <button type="submit" class="w-full rounded-2xl bg-[#FF6B8A] py-3 text-sm font-bold text-white">儲存獎勵</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supabase Config Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#1F1926] border border-white/10 p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Supabase 連線設定</h3>
+        <button id="closeSettingsModalBtn" type="button" class="rounded-xl p-2 bg-white/5 hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-[#B6A9BD] leading-relaxed">
+        填入你在 Supabase 取得的 <strong>Project URL</strong> 與 <strong>Publishable / anon key</strong>（切勿填 Secret / service_role key）。要部署給小波玩時，也可以直接寫進 HTML 最上方的 <code>APP_CONFIG</code> 常數，她打開就能直接連上。
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-[#B6A9BD] mb-1">Project URL</label>
+          <input id="cfgUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#B6A9BD] mb-1">Publishable / anon key</label>
+          <input id="cfgKeyInput" type="text" placeholder="sb_publishable_... 或 eyJ..." class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2.5 text-xs text-white" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button id="saveCfgBtn" type="button" class="flex-1 rounded-xl bg-[#FF6B8A] py-2.5 text-sm font-bold text-white">儲存並連線</button>
+        <button id="clearCfgBtn" type="button" class="rounded-xl bg-white/10 px-4 py-2.5 text-xs font-medium text-[#FAF6F2]">切回展示</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] hidden rounded-full bg-[#2A2233] border border-white/15 px-4 py-2 text-xs font-medium text-white shadow-xl"></div>
+
+  <script>
+    // =========================================================================
+    // 部署到 GitHub Pages 前，把你抄下來的兩組資訊填進這裡，小波打開就能直接連線！
+    // =========================================================================
+    const APP_CONFIG = {
+      SUPABASE_URL: 'https://xlzsiojftwzykhzavhsr.supabase.co/rest/v1/',       // 例如: 'https://abcdefg.supabase.co'
+      SUPABASE_ANON_KEY: 'sb_publishable_ElEwsgmhpMb5JbGImTvL-w_mUXMra_-',  // 例如: 'sb_publishable_...' 或舊版 anon key
+      STORAGE_BUCKET: 'songs-audio'
+    };
+
+    // State
+    let supabaseClient = null;
+    let isLive = false;
+    let role = 'judge'; // 'judge' | 'singer'
+    let songFilter = 'all';
+    let currentSongId = null;
+    let selectedSticker = '';
+    let scoreChartInstance = null;
+
+    let songs = [];
+    let ratings = [];
+    let bonuses = [];
+    let redemptions = [];
+
+    // Starter demo data (only used when Supabase keys are not yet configured)
+    function initDemoData() {
+      songs = [
+        {
+          id: 'demo-1',
+          title: '（範例）以後別做朋友',
+          artist: '周興哲',
+          category: 'KTV榜單必點',
+          note: '副歌高音拼了，評審手下留情～',
+          audio_path: '',
+          created_at: new Date(Date.now() - 86400000 * 2).toISOString()
+        },
+        {
+          id: 'demo-2',
+          title: '（範例）擱淺',
+          artist: '周杰倫',
+          category: '高音硬唱',
+          note: '這首完全是 KTV 考驗肺活量代表',
+          audio_path: '',
+          created_at: new Date(Date.now() - 86400000).toISOString()
+        }
+      ];
+      ratings = [
+        {
+          id: 'demo-r1',
+          song_id: 'demo-1',
+          score_pitch: 34,
+          score_emotion: 26,
+          score_vibe: 26,
+          total_score: 86,
+          comment: '情感有到位，最後高音挺住給過！',
+          sticker: '這首我也會！',
+          wants_duet: true,
+          rated_at: new Date(Date.now() - 86400000 * 1.5).toISOString()
+        }
+      ];
+      bonuses = [
+        { id: 'demo-b1', title: '小波也回唱一首副歌', description: '由你從 KTV 榜單挑一首指定', cost_points: 100, is_mystery: false, is_active: true },
+        { id: 'demo-b2', title: '自訂神秘獎勵', description: '集滿兌換才會揭曉內容喔', cost_points: 250, is_mystery: true, is_active: true },
+        { id: 'demo-b3', title: '一起去 KTV 實戰 2 小時', description: '現場開唱＋對唱任務', cost_points: 450, is_mystery: false, is_active: true }
+      ];
+      redemptions = [];
+    }
+
+    // Safe localStorage helpers
+    function getSavedCfg() {
+      try {
+        const raw = localStorage.getItem('sstb_cfg');
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+    function saveCfg(url, key) {
+      try {
+        localStorage.setItem('sstb_cfg', JSON.stringify({ url, key }));
+      } catch {}
+    }
+    function clearCfg() {
+      try { localStorage.removeItem('sstb_cfg'); } catch {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function setupSupabase() {
+      const saved = getSavedCfg();
+      const url = (APP_CONFIG.SUPABASE_URL || saved?.url || '').trim();
+      const key = (APP_CONFIG.SUPABASE_ANON_KEY || saved?.key || '').trim();
+
+      const badge = document.getElementById('modeBadge');
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          isLive = true;
+          badge.textContent = '雲端連線中';
+          badge.className = 'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30';
+          return true;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      supabaseClient = null;
+      isLive = false;
+      badge.textContent = '展示模式';
+      badge.className = 'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30';
+      return false;
+    }
+
+    async function loadAllData() {
+      if (!isLive) {
+        if (songs.length === 0) initDemoData();
+        renderAll();
+        return;
+      }
+      try {
+        const [sRes, rRes, bRes, redRes] = await Promise.all([
+          supabaseClient.from('songs').select('*').order('created_at', { ascending: false }),
+          supabaseClient.from('ratings').select('*').order('rated_at', { ascending: true }),
+          supabaseClient.from('bonuses').select('*').order('cost_points', { ascending: true }),
+          supabaseClient.from('redemptions').select('*').order('redeemed_at', { ascending: false })
+        ]);
+        if (sRes.error) throw sRes.error;
+        if (rRes.error) throw rRes.error;
+        if (bRes.error) throw bRes.error;
+        if (redRes.error) throw redRes.error;
+
+        songs = sRes.data || [];
+        ratings = rRes.data || [];
+        bonuses = bRes.data || [];
+        redemptions = redRes.data || [];
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        showToast('讀取雲端失敗，請檢查金鑰與資料表權限');
+      }
+    }
+
+    function getSongLatestRating(songId) {
+      const list = ratings.filter(r => r.song_id === songId);
+      return list.length ? list[list.length - 1] : null;
+    }
+
+    function getPointsSummary() {
+      const earned = ratings.reduce((sum, r) => sum + Number(r.total_score || 0), 0);
+      const spent = redemptions.reduce((sum, r) => sum + Number(r.points_spent || 0), 0);
+      return { earned, spent, available: Math.max(0, earned - spent) };
+    }
+
+    function renderAll() {
+      renderRole();
+      renderSummary();
+      renderSongs();
+      renderBonuses();
+      renderRedemptions();
+      renderStats();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderRole() {
+      const j = document.getElementById('roleJudgeBtn');
+      const s = document.getElementById('roleSingerBtn');
+      if (role === 'judge') {
+        j.className = 'role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FF6B8A] text-white transition';
+        s.className = 'role-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#B6A9BD] transition';
+      } else {
+        s.className = 'role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F7B955] text-[#141019] transition';
+        j.className = 'role-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#B6A9BD] transition';
+      }
+    }
+
+    function renderSummary() {
+      const { available } = getPointsSummary();
+      document.getElementById('availablePoints').textContent = available;
+
+      const active = bonuses.filter(b => b.is_active).sort((a, b) => a.cost_points - b.cost_points);
+      const next = active.find(b => b.cost_points > available) || active[active.length - 1];
+      const label = document.getElementById('nextBonusLabel');
+      const text = document.getElementById('nextBonusText');
+      const bar = document.getElementById('nextBonusBar');
+
+      if (!next) {
+        label.textContent = '還沒設定 Bonus，快去許願池新增！';
+        text.textContent = `${available} pt`;
+        bar.style.width = '100%';
+      } else if (available >= next.cost_points) {
+        label.textContent = `已可兌換：${next.title}`;
+        text.textContent = `${available} / ${next.cost_points} pt`;
+        bar.style.width = '100%';
+      } else {
+        const diff = next.cost_points - available;
+        label.textContent = `再 ${diff} 分解鎖：${next.title}`;
+        text.textContent = `${available} / ${next.cost_points} pt`;
+        bar.style.width = `${Math.min(100, Math.round((available / next.cost_points) * 100))}%`;
+      }
+    }
+
+    function renderSongs() {
+      const container = document.getElementById('songList');
+      const filtered = songs.filter(song => {
+        const r = getSongLatestRating(song.id);
+        if (songFilter === 'unrated') return !r;
+        if (songFilter === 'rated') return !!r;
+        if (songFilter === 'duet') return !!r?.wants_duet;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-xs text-[#B6A9BD]">這個分類目前沒有歌曲，去「上傳」新增第一首吧！</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(song => {
+        const r = getSongLatestRating(song.id);
+        const isCurrent = song.id === currentSongId;
+        const scoreBadge = r
+          ? `<span class="rounded-full bg-[#F7B955]/15 text-[#F7B955] border border-[#F7B955]/30 px-2.5 py-0.5 text-xs font-bold">${r.total_score} 分</span>`
+          : `<span class="rounded-full bg-[#FF6B8A]/15 text-[#FF6B8A] border border-[#FF6B8A]/30 px-2.5 py-0.5 text-[11px] font-semibold">待評分</span>`;
+        const duetBadge = r?.wants_duet
+          ? `<span class="rounded-full bg-[#5CE1B8]/15 text-[#5CE1B8] px-2 py-0.5 text-[10px] font-semibold">想合唱</span>`
+          : '';
+        return `
+          <article class="glass rounded-2xl p-3.5 transition ${isCurrent ? 'ring-1 ring-[#FF6B8A]/60' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                  <span class="rounded-full bg-white/8 text-[#B6A9BD] px-2 py-0.5 text-[10px]">${escapeHtml(song.category || '歌曲')}</span>
+                  ${duetBadge}
+                </div>
+                <h3 class="text-sm font-bold truncate">${escapeHtml(song.title)}</h3>
+                <p class="text-xs text-[#B6A9BD] truncate">${escapeHtml(song.artist || '未填原唱')}</p>
+              </div>
+              <div class="shrink-0 flex flex-col items-end gap-1.5">
+                ${scoreBadge}
+              </div>
+            </div>
+            ${r?.comment ? `<div class="mt-2.5 rounded-xl bg-[#141019]/70 px-3 py-2 text-xs text-[#FAF6F2]/90 border border-white/5">${r.sticker ? `<span class="text-[#FF6B8A] font-semibold mr-1.5">#${escapeHtml(r.sticker)}</span>` : ''}${escapeHtml(r.comment)}</div>` : ''}
+            <div class="mt-3 flex gap-2">
+              <button type="button" data-play="${escapeHtml(song.id)}" class="flex-1 rounded-xl bg-white/8 hover:bg-white/15 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="play" class="w-3.5 h-3.5 text-[#FF6B8A]"></i>播放
+              </button>
+              <button type="button" data-rate="${escapeHtml(song.id)}" class="flex-1 rounded-xl bg-[#FF6B8A]/90 hover:bg-[#FF6B8A] py-2 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="star" class="w-3.5 h-3.5"></i>${r ? '重新評分' : '去評分'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-play]').forEach(btn => {
+        btn.addEventListener('click', () => selectSongToPlay(btn.dataset.play));
+      });
+      container.querySelectorAll('[data-rate]').forEach(btn => {
+        btn.addEventListener('click', () => openRateModal(btn.dataset.rate));
+      });
+    }
+
+    function selectSongToPlay(songId) {
+      const song = songs.find(s => s.id === songId);
+      if (!song) return;
+      currentSongId = song.id;
+
+      const card = document.getElementById('playerCard');
+      card.classList.remove('hidden');
+      document.getElementById('playerTitle').textContent = song.title;
+      document.getElementById('playerArtist').textContent = song.artist || '未填原唱';
+      document.getElementById('playerCategory').textContent = song.category || '歌曲';
+      document.getElementById('playerNote').textContent = song.note || '';
+
+      const audio = document.getElementById('audioEl');
+      const hint = document.getElementById('demoAudioHint');
+      if (song.audio_path && isLive && supabaseClient) {
+        const { data } = supabaseClient.storage.from(APP_CONFIG.STORAGE_BUCKET).getPublicUrl(song.audio_path);
+        audio.src = data.publicUrl;
+        audio.classList.remove('hidden');
+        hint.classList.add('hidden');
+      } else if (song.audio_path && song.audio_path.startsWith('blob:')) {
+        audio.src = song.audio_path;
+        audio.classList.remove('hidden');
+        hint.classList.add('hidden');
+      } else {
+        audio.removeAttribute('src');
+        audio.load();
+        hint.classList.remove('hidden');
+      }
+      renderSongs();
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function playDemoMelody() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 440.0, 392.0];
+        let t = ctx.currentTime;
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.14, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.3);
+          t += i === 3 ? 0.36 : 0.24;
+        });
+        showToast('正在播放示範旋律 ♪');
+      } catch {
+        showToast('瀏覽器阻擋了音訊播放');
+      }
+    }
+
+    function renderBonuses() {
+      const { available } = getPointsSummary();
+      const container = document.getElementById('bonusList');
+
+      if (bonuses.length === 0) {
+        container.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs text-[#B6A9BD]">還沒有 Bonus 項目，點右上角「新增獎勵」開始自訂！</div>`;
+        return;
+      }
+
+      container.innerHTML = bonuses.map(b => {
+        const canAfford = available >= b.cost_points && b.is_active;
+        const descText = b.is_mystery && role === 'singer'
+          ? '🎁 神秘盲盒內容，兌換後才能揭曉！'
+          : (b.description || '無額外說明');
+        return `
+          <article class="glass rounded-2xl p-4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 mb-1">
+                  ${b.is_mystery ? `<span class="rounded-full bg-[#F7B955]/15 text-[#F7B955] px-2 py-0.5 text-[10px] font-semibold">盲盒</span>` : ''}
+                  ${!b.is_active ? `<span class="rounded-full bg-white/10 text-[#B6A9BD] px-2 py-0.5 text-[10px]">已暫停</span>` : ''}
+                </div>
+                <h3 class="text-sm font-bold">${escapeHtml(b.title)}</h3>
+                <p class="text-xs text-[#B6A9BD] mt-0.5">${escapeHtml(descText)}</p>
+              </div>
+              <div class="shrink-0 text-right">
+                <div class="text-lg font-bold text-[#F7B955]">${b.cost_points}<span class="text-[11px] font-normal text-[#B6A9BD] ml-0.5">pt</span></div>
+              </div>
+            </div>
+            <div class="mt-3 flex gap-2">
+              <button type="button" data-redeem="${escapeHtml(b.id)}" ${canAfford ? '' : 'disabled'} class="flex-1 rounded-xl py-2 text-xs font-bold transition ${canAfford ? 'bg-[#F7B955] text-[#141019] hover:opacity-90' : 'bg-white/8 text-[#B6A9BD] cursor-not-allowed'}">
+                ${canAfford ? '申請兌換' : `還差 ${Math.max(0, b.cost_points - available)} pt`}
+              </button>
+              <button type="button" data-edit-bonus="${escapeHtml(b.id)}" class="rounded-xl bg-white/8 hover:bg-white/15 px-3 py-2 text-xs text-[#FAF6F2]">編輯</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-redeem]').forEach(btn => {
+        btn.addEventListener('click', () => redeemBonus(btn.dataset.redeem));
+      });
+      container.querySelectorAll('[data-edit-bonus]').forEach(btn => {
+        btn.addEventListener('click', () => openBonusModal(btn.dataset.editBonus));
+      });
+    }
+
+    function renderRedemptions() {
+      const container = document.getElementById('redemptionList');
+      if (redemptions.length === 0) {
+        container.innerHTML = `<p class="text-xs text-[#B6A9BD]">目前還沒有兌換紀錄，集滿分數就來兌換第一個 Bonus！</p>`;
+        return;
+      }
+      container.innerHTML = redemptions.map(rd => {
+        const done = rd.status === 'completed';
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-[#141019]/70 px-3 py-2.5 border border-white/5">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">${escapeHtml(rd.bonus_title)}</div>
+              <div class="text-[11px] text-[#B6A9BD]">扣除 ${rd.points_spent} pt</div>
+            </div>
+            <button type="button" data-toggle-rd="${escapeHtml(rd.id)}" class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${done ? 'bg-[#5CE1B8]/15 text-[#5CE1B8]' : 'bg-[#F7B955]/15 text-[#F7B955]'}">
+              ${done ? '已達成 ✓' : '待核銷（點此完成）'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle-rd]').forEach(btn => {
+        btn.addEventListener('click', () => toggleRedemptionStatus(btn.dataset.toggleRd));
+      });
+    }
+
+    function renderStats() {
+      const { earned } = getPointsSummary();
+      const avg = ratings.length
+        ? (ratings.reduce((s, r) => s + Number(r.total_score || 0), 0) / ratings.length).toFixed(1)
+        : '-';
+      const duets = ratings.filter(r => r.wants_duet).length;
+
+      document.getElementById('statTotalEarned').textContent = earned;
+      document.getElementById('statAvgScore').textContent = avg;
+      document.getElementById('statDuetCount').textContent = duets;
+
+      // Badges
+      const maxScore = ratings.reduce((m, r) => Math.max(m, Number(r.total_score || 0)), 0);
+      const badgeData = [
+        { title: '初登場歌手', desc: '上傳至少 1 首錄音', ok: songs.length >= 1, icon: 'mic' },
+        { title: '突破 90 分', desc: '單曲評分達 90 以上', ok: maxScore >= 90, icon: 'flame' },
+        { title: '合唱預備軍', desc: '獲得「想合唱」標記', ok: duets >= 1, icon: 'music' },
+        { title: '連唱挑戰者', desc: '累積上傳 3 首以上', ok: songs.length >= 3, icon: 'trophy' }
+      ];
+      document.getElementById('badgeGrid').innerHTML = badgeData.map(b => `
+        <div class="rounded-2xl p-3 border ${b.ok ? 'bg-[#F7B955]/10 border-[#F7B955]/35' : 'bg-white/5 border-white/5 opacity-55'}">
+          <div class="flex items-center gap-2 mb-1">
+            <i data-lucide="${b.icon}" class="w-4 h-4 ${b.ok ? 'text-[#F7B955]' : 'text-[#B6A9BD]'}"></i>
+            <span class="text-xs font-bold">${b.title}</span>
+          </div>
+          <p class="text-[11px] text-[#B6A9BD]">${b.desc}</p>
+        </div>
+      `).join('');
+
+      // Chart.js
+      const canvas = document.getElementById('scoreChart');
+      if (!canvas || !window.Chart) return;
+      const labels = ratings.map((r, i) => {
+        const s = songs.find(x => x.id === r.song_id);
+        return s ? s.title.replace('（範例）', '').slice(0, 6) : `第${i + 1}首`;
+      });
+      const data = ratings.map(r => Number(r.total_score || 0));
+
+      if (scoreChartInstance) scoreChartInstance.destroy();
+      scoreChartInstance = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels: labels.length ? labels : ['尚無評分'],
+          datasets: [{
+            label: '得分',
+            data: data.length ? data : [0],
+            borderColor: '#FF6B8A',
+            backgroundColor: 'rgba(255, 107, 138, 0.2)',
+            tension: 0.35,
+            fill: true,
+            pointRadius: 5,
+            pointBackgroundColor: '#F7B955'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#B6A9BD', font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { color: '#B6A9BD', font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // Rating Modal logic
+    let ratingSongId = null;
+    function updateRatePreview() {
+      const p = Number(document.getElementById('pitchRange').value);
+      const e = Number(document.getElementById('emotionRange').value);
+      const v = Number(document.getElementById('vibeRange').value);
+      document.getElementById('pitchVal').textContent = p;
+      document.getElementById('emotionVal').textContent = e;
+      document.getElementById('vibeVal').textContent = v;
+      document.getElementById('rateTotalPreview').textContent = p + e + v;
+    }
+
+    function openRateModal(songId) {
+      const song = songs.find(s => s.id === songId);
+      if (!song) return;
+      ratingSongId = song.id;
+      const existing = getSongLatestRating(song.id);
+
+      document.getElementById('rateSongName').textContent = `${song.title} ${song.artist ? '- ' + song.artist : ''}`;
+      document.getElementById('pitchRange').value = existing?.score_pitch ?? 32;
+      document.getElementById('emotionRange').value = existing?.score_emotion ?? 24;
+      document.getElementById('vibeRange').value = existing?.score_vibe ?? 24;
+      document.getElementById('rateCommentInput').value = existing?.comment || '';
+      document.getElementById('wantsDuetInput').checked = !!existing?.wants_duet;
+      selectedSticker = existing?.sticker || '';
+      document.querySelectorAll('.sticker-btn').forEach(b => {
+        const active = b.dataset.sticker === selectedSticker;
+        b.className = `sticker-btn rounded-full px-3 py-1 text-xs border transition ${active ? 'bg-[#FF6B8A] text-white border-[#FF6B8A]' : 'bg-white/5 border-white/10 text-[#FAF6F2]'}`;
+      });
+      updateRatePreview();
+
+      const modal = document.getElementById('rateModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRateModal() {
+      const modal = document.getElementById('rateModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleRateSubmit(ev) {
+      ev.preventDefault();
+      if (!ratingSongId) return;
+      const payload = {
+        song_id: ratingSongId,
+        score_pitch: Number(document.getElementById('pitchRange').value),
+        score_emotion: Number(document.getElementById('emotionRange').value),
+        score_vibe: Number(document.getElementById('vibeRange').value),
+        comment: document.getElementById('rateCommentInput').value.trim(),
+        sticker: selectedSticker,
+        wants_duet: document.getElementById('wantsDuetInput').checked
+      };
+
+      if (isLive && supabaseClient) {
+        const { error } = await supabaseClient.from('ratings').insert([payload]);
+        if (error) {
+          showToast('評分儲存失敗：' + error.message);
+          return;
+        }
+        await loadAllData();
+      } else {
+        ratings.push({
+          id: 'demo-r-' + Date.now(),
+          ...payload,
+          total_score: payload.score_pitch + payload.score_emotion + payload.score_vibe,
+          rated_at: new Date().toISOString()
+        });
+        renderAll();
+      }
+
+      closeRateModal();
+      const total = payload.score_pitch + payload.score_emotion + payload.score_vibe;
+      showToast(`評分完成！獲得 ${total} 分 🎉`);
+      if (window.confetti) window.confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+    }
+
+    // Bonus Modal logic
+    function openBonusModal(editId = null) {
+      const b = editId ? bonuses.find(x => x.id === editId) : null;
+      document.getElementById('bonusModalTitle').textContent = b ? '編輯 Bonus 獎勵' : '新增自定義 Bonus';
+      document.getElementById('bonusEditId').value = b?.id || '';
+      document.getElementById('bonusTitleInput').value = b?.title || '';
+      document.getElementById('bonusCostInput').value = b?.cost_points || 150;
+      document.getElementById('bonusDescInput').value = b?.description || '';
+      document.getElementById('bonusMysteryInput').checked = !!b?.is_mystery;
+      const modal = document.getElementById('bonusModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBonusModal() {
+      const modal = document.getElementById('bonusModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleBonusSubmit(ev) {
+      ev.preventDefault();
+      const editId = document.getElementById('bonusEditId').value;
+      const payload = {
+        title: document.getElementById('bonusTitleInput').value.trim(),
+        cost_points: Math.max(1, Number(document.getElementById('bonusCostInput').value)),
+        description: document.getElementById('bonusDescInput').value.trim(),
+        is_mystery: document.getElementById('bonusMysteryInput').checked,
+        is_active: true
+      };
+
+      if (isLive && supabaseClient) {
+        const res = editId
+          ? await supabaseClient.from('bonuses').update(payload).eq('id', editId)
+          : await supabaseClient.from('bonuses').insert([payload]);
+        if (res.error) {
+          showToast('儲存失敗：' + res.error.message);
+          return;
+        }
+        await loadAllData();
+      } else {
+        if (editId) {
+          bonuses = bonuses.map(b => b.id === editId ? { ...b, ...payload } : b);
+        } else {
+          bonuses.push({ id: 'demo-b-' + Date.now(), ...payload });
+        }
+        bonuses.sort((a, b) => a.cost_points - b.cost_points);
+        renderAll();
+      }
+      closeBonusModal();
+      showToast('已更新 Bonus 許願池');
+    }
+
+    async function redeemBonus(bonusId) {
+      const b = bonuses.find(x => x.id === bonusId);
+      if (!b) return;
+      const { available } = getPointsSummary();
+      if (available < b.cost_points) {
+        showToast('積分還不夠喔，再多唱一首！');
+        return;
+      }
+
+      const payload = {
+        bonus_id: b.id,
+        bonus_title: b.title,
+        points_spent: b.cost_points,
+        status: 'pending'
+      };
+      if (isLive && supabaseClient) {
+        const { error } = await supabaseClient.from('redemptions').insert([payload]);
+        if (error) {
+          showToast('兌換失敗：' + error.message);
+          return;
+        }
+        await loadAllData();
+      } else {
+        redemptions.unshift({ id: 'demo-rd-' + Date.now(), ...payload, redeemed_at: new Date().toISOString() });
+        renderAll();
+      }
+      if (window.confetti) window.confetti({ particleCount: 90, spread: 80, origin: { y: 0.65 } });
+      showToast(`🎉 已申請兌換「${b.title}」！`);
+    }
+
+    async function toggleRedemptionStatus(rdId) {
+      const rd = redemptions.find(r => r.id === rdId);
+      if (!rd) return;
+      const nextStatus = rd.status === 'completed' ? 'pending' : 'completed';
+      if (isLive && supabaseClient) {
+        const { error } = await supabaseClient.from('redemptions').update({ status: nextStatus }).eq('id', rdId);
+        if (error) {
+          showToast('更新狀態失敗：' + error.message);
+          return;
+        }
+        await loadAllData();
+      } else {
+        rd.status = nextStatus;
+        renderAll();
+      }
+      showToast(nextStatus === 'completed' ? '已標記為達成！' : '已切回待核銷');
+    }
+
+    // Upload handler
+    async function handleUploadSubmit(ev) {
+      ev.preventDefault();
+      const title = document.getElementById('songTitleInput').value.trim();
+      const artist = document.getElementById('songArtistInput').value.trim();
+      const category = document.getElementById('songCategoryInput').value;
+      const note = document.getElementById('songNoteInput').value.trim();
+      const file = document.getElementById('audioFileInput').files[0];
+
+      const btn = document.getElementById('uploadSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '上傳中…';
+
+      try {
+        let audioPath = '';
+        if (isLive && supabaseClient) {
+          if (!file) {
+            showToast('請先選擇要上傳的錄音檔');
+            return;
+          }
+          const ext = (file.name.split('.').pop() || 'm4a').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+          const upRes = await supabaseClient.storage.from(APP_CONFIG.STORAGE_BUCKET).upload(fileName, file, {
+            cacheControl: '3600',
+            upsert: false
+          });
+          if (upRes.error) throw upRes.error;
+          audioPath = fileName;
+
+          const dbRes = await supabaseClient.from('songs').insert([{ title, artist, category, note, audio_path: audioPath }]);
+          if (dbRes.error) throw dbRes.error;
+          await loadAllData();
+        } else {
+          if (file) audioPath = URL.createObjectURL(file);
+          songs.unshift({
+            id: 'demo-' + Date.now(),
+            title,
+            artist,
+            category,
+            note,
+            audio_path: audioPath,
+            created_at: new Date().toISOString()
+          });
+          renderAll();
+        }
+
+        document.getElementById('uploadForm').reset();
+        document.getElementById('fileNameLabel').textContent = '點擊選擇手機錄音檔';
+        document.getElementById('uploadPreviewAudio').classList.add('hidden');
+        switchTab('songs');
+        showToast('新歌已發布，快請小波來評分！');
+      } catch (err) {
+        console.error(err);
+        showToast('上傳失敗：' + (err.message || '請確認 Storage Bucket 設定'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '發布到評分台';
+      }
+    }
+
+    // Tab switching
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tabName;
+        b.className = `nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl ${active ? 'text-[#FF6B8A]' : 'text-[#B6A9BD]'}`;
+      });
+      if (tabName === 'stats') renderStats();
+    }
+
+    // Init listeners
+    window.addEventListener('DOMContentLoaded', () => {
+      // Vinyl spin sync
+      const audio = document.getElementById('audioEl');
+      const disc = document.getElementById('vinylDisc');
+      audio.addEventListener('play', () => disc.classList.remove('vinyl-paused'));
+      audio.addEventListener('pause', () => disc.classList.add('vinyl-paused'));
+      audio.addEventListener('ended', () => disc.classList.add('vinyl-paused'));
+
+      // Tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Roles
+      document.getElementById('roleJudgeBtn').addEventListener('click', () => { role = 'judge'; renderAll(); });
+      document.getElementById('roleSingerBtn').addEventListener('click', () => { role = 'singer'; renderAll(); });
+
+      // Filters
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          songFilter = pill.dataset.filter;
+          document.querySelectorAll('.filter-pill').forEach(p => {
+            const active = p.dataset.filter === songFilter;
+            p.className = `filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium ${active ? 'bg-[#FF6B8A] text-white' : 'bg-white/5 text-[#B6A9BD]'}`;
+          });
+          renderSongs();
+        });
+      });
+
+      // Player buttons
+      document.getElementById('playDemoToneBtn').addEventListener('click', playDemoMelody);
+      document.getElementById('openRateFromPlayerBtn').addEventListener('click', () => {
+        if (currentSongId) openRateModal(currentSongId);
+      });
+
+      // Rating modal
+      ['pitchRange', 'emotionRange', 'vibeRange'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateRatePreview);
+      });
+      document.querySelectorAll('.sticker-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedSticker = selectedSticker === btn.dataset.sticker ? '' : btn.dataset.sticker;
+          document.querySelectorAll('.sticker-btn').forEach(b => {
+            const active = b.dataset.sticker === selectedSticker;
+            b.className = `sticker-btn rounded-full px-3 py-1 text-xs border transition ${active ? 'bg-[#FF6B8A] text-white border-[#FF6B8A]' : 'bg-white/5 border-white/10 text-[#FAF6F2]'}`;
+          });
+        });
+      });
+      document.getElementById('closeRateModalBtn').addEventListener('click', closeRateModal);
+      document.getElementById('rateForm').addEventListener('submit', handleRateSubmit);
+
+      // Bonus modal
+      document.getElementById('openAddBonusBtn').addEventListener('click', () => openBonusModal(null));
+      document.getElementById('closeBonusModalBtn').addEventListener('click', closeBonusModal);
+      document.getElementById('bonusForm').addEventListener('submit', handleBonusSubmit);
+
+      // Upload preview
+      document.getElementById('audioFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        const label = document.getElementById('fileNameLabel');
+        const prev = document.getElementById('uploadPreviewAudio');
+        if (file) {
+          label.textContent = `${file.name}（${(file.size / 1024 / 1024).toFixed(1)} MB）`;
+          prev.src = URL.createObjectURL(file);
+          prev.classList.remove('hidden');
+        }
+      });
+      document.getElementById('uploadForm').addEventListener('submit', handleUploadSubmit);
+
+      // Settings modal
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        const saved = getSavedCfg();
+        document.getElementById('cfgUrlInput').value = APP_CONFIG.SUPABASE_URL || saved?.url || '';
+        document.getElementById('cfgKeyInput').value = APP_CONFIG.SUPABASE_ANON_KEY || saved?.key || '';
+        const modal = document.getElementById('settingsModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('closeSettingsModalBtn').addEventListener('click', () => {
+        const modal = document.getElementById('settingsModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('saveCfgBtn').addEventListener('click', async () => {
+        const url = document.getElementById('cfgUrlInput').value.trim();
+        const key = document.getElementById('cfgKeyInput').value.trim();
+        if (!url || !key) {
+          showToast('請填寫完整的 Project URL 與 anon key');
+          return;
+        }
+        saveCfg(url, key);
+        setupSupabase();
+        await loadAllData();
+        document.getElementById('settingsModal').classList.add('hidden');
+        document.getElementById('settingsModal').classList.remove('flex');
+        showToast('已套用 Supabase 連線設定！');
+      });
+      document.getElementById('clearCfgBtn').addEventListener('click', () => {
+        clearCfg();
+        songs = [];
+        setupSupabase();
+        loadAllData();
+        document.getElementById('settingsModal').classList.add('hidden');
+        document.getElementById('settingsModal').classList.remove('flex');
+        showToast('已切回展示模式');
+      });
+
+      setupSupabase();
+      loadAllData();
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
