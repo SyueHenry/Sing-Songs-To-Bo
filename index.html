@@ -4,8 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#16121A" />
-  <title>Sing Songs To Bo｜專屬 KTV 評分 Bonus 台</title>
+  <meta name="theme-color" content="#DFF2FC" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sing To Bobo" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23DFF2FC'/%3E%3Cellipse cx='50' cy='58' rx='28' ry='32' fill='%23222C3A'/%3E%3Cellipse cx='50' cy='62' rx='20' ry='24' fill='%23FFFFFF'/%3E%3Ccircle cx='39' cy='40' r='4.2' fill='%23111827'/%3E%3Ccircle cx='61' cy='40' r='4.2' fill='%23111827'/%3E%3Cellipse cx='50' cy='48' rx='9.5' ry='6' fill='%23F04438'/%3E%3Cpath d='M23 38 A27 27 0 0 1 77 38' fill='none' stroke='%230EA5E9' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23DFF2FC'/%3E%3Cellipse cx='50' cy='58' rx='28' ry='32' fill='%23222C3A'/%3E%3Cellipse cx='50' cy='62' rx='20' ry='24' fill='%23FFFFFF'/%3E%3Ccircle cx='39' cy='40' r='4.2' fill='%23111827'/%3E%3Ccircle cx='61' cy='40' r='4.2' fill='%23111827'/%3E%3Cellipse cx='50' cy='48' rx='9.5' ry='6' fill='%23F04438'/%3E%3Cpath d='M23 38 A27 27 0 0 1 77 38' fill='none' stroke='%230EA5E9' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" id="pwaManifestLink" href="data:application/manifest+json,%7B%22name%22%3A%22Sing%20Songs%20To%20Bobo%22%2C%22short_name%22%3A%22Sing%20To%20Bobo%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%2F%22%2C%22background_color%22%3A%22%23DFF2FC%22%2C%22theme_color%22%3A%22%23DFF2FC%22%7D" />
+  <title>Sing Songs To Bobo｜專屬 KTV 評分 Bonus 台</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -16,61 +22,159 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #141019;
-      --surface: #1F1926;
-      --surface-2: #2A2233;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #FAF6F2;
-      --muted: #B6A9BD;
-      --pink: #FF6B8A;
-      --amber: #F7B955;
-      --mint: #5CE1B8;
+      --bg-top: #D9F0FC;
+      --bg-mid: #EFF8FE;
+      --bg-bot: #C8E7F7;
+      --surface: #FFFFFF;
+      --surface-2: #F0F8FD;
+      --border: #CBE4F4;
+      --text: #1E293B;
+      --muted: #5C7285;
+      --beak: #F04438;
+      --beak-dark: #C42B21;
+      --yellow: #F59E0B;
+      --ice: #0EA5E9;
+      --mint: #10B981;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       background:
-        radial-gradient(circle at 15% 0%, rgba(255, 107, 138, 0.16), transparent 42%),
-        radial-gradient(circle at 90% 10%, rgba(247, 185, 85, 0.12), transparent 36%),
-        var(--bg);
+        radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.85) 0, rgba(255, 255, 255, 0) 28%),
+        radial-gradient(circle at 88% 14%, rgba(255, 255, 255, 0.7) 0, rgba(255, 255, 255, 0) 24%),
+        radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.14) 0, rgba(14, 165, 233, 0) 40%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
     }
     .glass {
-      background: rgba(31, 25, 38, 0.86);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      box-shadow: 0 6px 0 #C7E1F2, 0 12px 24px rgba(15, 76, 129, 0.08);
+    }
+    .clay-nav {
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 2.5px solid var(--border);
+      box-shadow: 0 -6px 20px rgba(15, 76, 129, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .clay-btn {
+      box-shadow: 0 4px 0 var(--beak-dark);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .clay-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--beak-dark);
+    }
+    .clay-amber {
+      box-shadow: 0 4px 0 #D97706;
+    }
+    .clay-amber:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #D97706;
     }
     .vinyl {
       background:
-        radial-gradient(circle at center, #1f1926 0 18%, #ff6b8a 18% 20%, #1a1520 20% 24%, #2c2435 24% 25%, #16111c 25% 42%, #292132 42% 43%, #141019 43% 60%, #261f2e 60% 61%, #141019 61% 100%);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.45), inset 0 0 0 2px rgba(255,255,255,0.06);
+        radial-gradient(circle at center, #FFFFFF 0 22%, #F04438 22% 25%, #1E293B 25% 32%, #334155 32% 34%, #1E293B 34% 48%, #334155 48% 50%, #1E293B 50% 68%, #0EA5E9 68% 71%, #1E293B 71% 100%);
+      box-shadow: 0 6px 0 #B6D7EC, 0 10px 22px rgba(15, 76, 129, 0.16);
+      border: 3px solid #FFFFFF;
     }
     .vinyl-spin { animation: spin 7s linear infinite; }
     .vinyl-paused { animation-play-state: paused; }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
+    /* Crisp arctic light color mapping */
+    .text-white { color: #1E293B; }
+    button.text-white, span.text-white, .keep-white { color: #FFFFFF !important; }
+    .text-\[\#FAF6F2\], .text-\[\#FAF6F2\]\/90 { color: #1E293B !important; }
+    .text-\[\#B6A9BD\], .text-\[\#B6A9BD\]\/80 { color: #5C7285 !important; }
+    .text-\[\#FF6B8A\] { color: #E53935 !important; }
+    .text-\[\#F7B955\], .text-\[\#F7B955\]\/90 { color: #D97706 !important; }
+    .text-\[\#5CE1B8\] { color: #059669 !important; }
+    .text-emerald-300 { color: #047857 !important; }
+    .text-amber-300 { color: #B45309 !important; }
+    .text-rose-400 { color: #DC2626 !important; }
+
+    /* Surfaces inside cards & modals */
+    .bg-\[\#1F1926\] {
+      background-color: #FFFFFF !important;
+      border: 2.5px solid #CBE4F4 !important;
+      box-shadow: 0 8px 0 #C7E1F2, 0 18px 36px rgba(15, 76, 129, 0.16);
+    }
+    .bg-\[\#141019\], .bg-\[\#141019\]\/70 {
+      background-color: #EEF7FC !important;
+      border-color: #CBE4F4 !important;
+    }
+    .bg-\[\#2A2233\] {
+      background-color: #1E293B !important;
+      color: #FFFFFF !important;
+    }
+    .bg-white\/5, .bg-white\/8, .bg-white\/10 {
+      background-color: #E7F4FC !important;
+      color: #1E293B !important;
+    }
+    .hover\:bg-white\/10:hover, .hover\:bg-white\/15:hover {
+      background-color: #D5ECFA !important;
+    }
+    .border-white\/5, .border-white\/10, .border-white\/15 {
+      border-color: #CBE4F4 !important;
+    }
+    .bg-\[\#FF6B8A\], .bg-\[\#FF6B8A\]\/90 {
+      background-color: #F04438 !important;
+      color: #FFFFFF !important;
+    }
+    .hover\:bg-\[\#FF6B8A\]:hover { background-color: #DC2626 !important; }
+    .bg-\[\#FF6B8A\]\/15, .bg-\[\#FF6B8A\]\/20 {
+      background-color: #FEE4E2 !important;
+    }
+    .bg-\[\#F7B955\] {
+      background-color: #FACC15 !important;
+      color: #1E293B !important;
+    }
+    .bg-\[\#F7B955\]\/10, .bg-\[\#F7B955\]\/15 {
+      background-color: #FEF3C7 !important;
+    }
+    .bg-\[\#5CE1B8\]\/10, .bg-\[\#5CE1B8\]\/15 {
+      background-color: #D1FAE5 !important;
+    }
+    .bg-emerald-400\/15 { background-color: #D1FAE5 !important; }
+    .border-emerald-400\/30 { border-color: #6EE7B7 !important; }
+    .bg-amber-400\/15 { background-color: #FEF3C7 !important; }
+    .border-amber-400\/30 { border-color: #FCD34D !important; }
+    .from-\[\#FF6B8A\] { --tw-gradient-from: #F04438 var(--tw-gradient-from-position) !important; }
+    .to-\[\#FF8E72\] { --tw-gradient-to: #FB7185 var(--tw-gradient-to-position) !important; }
+    .to-\[\#F7B955\] { --tw-gradient-to: #FACC15 var(--tw-gradient-to-position) !important; }
+    .ring-\[\#FF6B8A\]\/60 { --tw-ring-color: rgba(240, 68, 56, 0.55) !important; }
+    .focus\:border-\[\#FF6B8A\]:focus { border-color: #F04438 !important; }
+
+    /* Form inputs readability */
+    input, textarea, select { color: #1E293B !important; }
+    input::placeholder, textarea::placeholder { color: #8BA0B2 !important; }
+
+    /* Chunky clay range sliders */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 8px;
+      height: 10px;
       border-radius: 999px;
-      background: #33293F;
+      background: #D5ECFA;
+      border: 1.5px solid #B7D9EE;
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: var(--pink);
-      border: 3px solid #fff;
+      background: #F04438;
+      border: 3px solid #FFFFFF;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(255, 107, 138, 0.5);
+      box-shadow: 0 3px 0 #B42318, 0 4px 10px rgba(240, 68, 56, 0.35);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -78,19 +182,17 @@
 </head>
 <body class="pb-24">
   <!-- Private Entry Gate -->
-  <div id="entryGate" class="fixed inset-0 z-[70] hidden items-center justify-center p-5" style="background: radial-gradient(circle at 20% 10%, rgba(255,107,138,0.22), transparent 45%), #141019;">
-    <div class="w-full max-w-xs glass rounded-3xl p-6 text-center space-y-4">
-      <div class="mx-auto w-14 h-14 rounded-2xl bg-[#FF6B8A]/15 border border-[#FF6B8A]/30 flex items-center justify-center">
-        <i data-lucide="headphones" class="w-7 h-7 text-[#FF6B8A]"></i>
-      </div>
+  <div id="entryGate" class="fixed inset-0 z-[70] hidden items-center justify-center p-5" style="background: linear-gradient(180deg, #D9F0FC 0%, #EFF8FE 55%, #C8E7F7 100%);">
+    <div class="w-full max-w-xs glass rounded-[2rem] p-6 text-center space-y-4">
+      <div id="gateMascotSlot" class="mx-auto w-24 h-24 rounded-full bg-[#E7F4FC] border-4 border-white shadow-md flex items-center justify-center overflow-hidden"></div>
       <div>
-        <h1 class="text-lg font-bold">Sing Songs To Bo</h1>
-        <p class="text-xs text-[#B6A9BD] mt-1">私人專屬包廂，請輸入通關密碼進入</p>
+        <h1 class="text-xl font-bold text-[#1E293B]">Sing Songs To Bobo</h1>
+        <p class="text-xs text-[#5C7285] mt-1">Noot Noot！企鵝冰雪小包廂，請輸入通關密碼</p>
       </div>
       <form id="entryGateForm" class="space-y-3">
         <input id="entryCodeInput" type="password" autocomplete="off" placeholder="輸入通關密碼" class="w-full text-center tracking-[0.25em] text-base font-bold rounded-2xl bg-[#141019] border border-white/10 px-4 py-3 text-white focus:outline-none focus:border-[#FF6B8A]" />
         <p id="entryCodeError" class="hidden text-xs text-rose-400">密碼不對喔，這是兩人的專屬包廂～</p>
-        <button type="submit" class="w-full rounded-2xl bg-gradient-to-r from-[#FF6B8A] to-[#FF8E72] py-3 text-sm font-bold text-white shadow-lg shadow-[#FF6B8A]/25 hover:opacity-95 transition">進入包廂</button>
+        <button type="submit" class="w-full rounded-2xl clay-btn bg-gradient-to-r from-[#FF6B8A] to-[#FF8E72] py-3 text-sm font-bold text-white keep-white shadow-lg shadow-[#FF6B8A]/25 hover:opacity-95 transition">進入包廂</button>
       </form>
       <p id="entryHintWrap" class="text-[10px] text-[#B6A9BD]/80">展示模式測試密碼：<span id="entryHintText" class="text-[#F7B955] font-semibold"></span></p>
     </div>
@@ -98,15 +200,17 @@
 
   <div class="mx-auto max-w-lg px-4 pt-4">
     <!-- Top Header -->
-    <header class="flex items-center justify-between gap-2 mb-4">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <h1 class="text-lg font-bold tracking-tight truncate">Sing Songs To Bo</h1>
-          <span id="modeBadge" class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30">展示模式</span>
+    <header class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="headerMascotSlot" class="w-12 h-12 rounded-2xl bg-white border-2 border-[#CBE4F4] shadow-sm shrink-0 flex items-center justify-center overflow-hidden"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight truncate text-[#1E293B]">Sing Songs To Bobo</h1>
+            <span id="modeBadge" class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30">展示模式</span>
+          </div>
+          <p class="text-xs text-[#5C7285]">Noot Noot♪ 每唱一首就評分，集滿換 Bonus</p>
         </div>
-        <p class="text-xs text-[#B6A9BD]">每唱一首就評分，集滿解鎖專屬 Bonus</p>
       </div>
-
     </header>
 
     <!-- Role Switcher & Points Summary -->
@@ -153,7 +257,7 @@
       <div id="playerCard" class="glass rounded-3xl p-4 hidden">
         <div class="flex items-center gap-4">
           <div id="vinylDisc" class="vinyl vinyl-spin vinyl-paused w-20 h-20 rounded-full shrink-0 flex items-center justify-center">
-            <div class="w-4 h-4 rounded-full bg-[#FAF6F2]"></div>
+            <div id="vinylMascotSlot" class="w-9 h-9 rounded-full bg-white flex items-center justify-center overflow-hidden"></div>
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 mb-0.5">
@@ -172,7 +276,7 @@
           </div>
         </div>
         <div class="mt-3 flex gap-2">
-          <button id="openRateFromPlayerBtn" type="button" class="flex-1 rounded-xl bg-[#FF6B8A] py-2.5 text-sm font-bold text-white hover:opacity-95 transition flex items-center justify-center gap-1.5">
+          <button id="openRateFromPlayerBtn" type="button" class="flex-1 rounded-xl clay-btn bg-[#FF6B8A] py-2.5 text-sm font-bold text-white keep-white hover:opacity-95 transition flex items-center justify-center gap-1.5">
             <i data-lucide="star" class="w-4 h-4"></i>
             <span>為這首歌評分</span>
           </button>
@@ -266,7 +370,7 @@
           <audio id="uploadPreviewAudio" controls class="w-full mt-2.5 hidden h-10"></audio>
         </div>
 
-        <button id="uploadSubmitBtn" type="submit" class="w-full rounded-2xl bg-gradient-to-r from-[#FF6B8A] to-[#FF8E72] py-3 text-sm font-bold text-white shadow-lg shadow-[#FF6B8A]/25 hover:opacity-95 transition">
+        <button id="uploadSubmitBtn" type="submit" class="w-full rounded-2xl clay-btn bg-gradient-to-r from-[#FF6B8A] to-[#FF8E72] py-3 text-sm font-bold text-white keep-white shadow-lg shadow-[#FF6B8A]/25 hover:opacity-95 transition">
           發布到評分台
         </button>
       </form>
@@ -304,7 +408,7 @@
   </div>
 
   <!-- Bottom Nav -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 glass border-t border-white/10">
+  <nav class="fixed bottom-0 inset-x-0 z-30 clay-nav">
     <div id="bottomNavGrid" class="mx-auto max-w-lg grid grid-cols-4 px-2 py-1.5">
       <button type="button" data-tab="songs" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-[#FF6B8A]">
         <i data-lucide="disc-3" class="w-5 h-5"></i>
@@ -380,7 +484,7 @@
           <span class="text-xs font-medium text-[#5CE1B8]">這首我想跟你去 KTV 合唱！</span>
         </label>
 
-        <button type="submit" class="w-full rounded-2xl bg-[#FF6B8A] py-3 text-sm font-bold text-white">送出評分並累加積分</button>
+        <button type="submit" class="w-full rounded-2xl clay-btn bg-[#FF6B8A] py-3 text-sm font-bold text-white keep-white">送出評分並累加積分</button>
       </form>
     </div>
   </div>
@@ -412,7 +516,7 @@
           <input id="bonusMysteryInput" type="checkbox" class="w-4 h-4 accent-[#F7B955]" />
           <span class="text-xs font-medium text-[#F7B955]">設為「神秘盲盒獎」（兌換前不劇透說明）</span>
         </label>
-        <button type="submit" class="w-full rounded-2xl bg-[#FF6B8A] py-3 text-sm font-bold text-white">儲存獎勵</button>
+        <button type="submit" class="w-full rounded-2xl clay-btn bg-[#FF6B8A] py-3 text-sm font-bold text-white keep-white">儲存獎勵</button>
       </form>
     </div>
   </div>
@@ -438,7 +542,7 @@
         <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="輸入 4 碼數字" class="w-full text-center tracking-[0.5em] text-xl font-bold rounded-2xl bg-[#141019] border border-white/10 px-4 py-3 text-white focus:outline-none focus:border-[#FF6B8A]" />
         <input id="pinConfirmInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="再輸入一次確認" class="hidden w-full text-center tracking-[0.5em] text-xl font-bold rounded-2xl bg-[#141019] border border-white/10 px-4 py-3 text-white focus:outline-none focus:border-[#FF6B8A]" />
         <p id="pinError" class="hidden text-center text-xs text-rose-400">暗號不對喔，只有評審才知道！</p>
-        <button id="pinSubmitBtn" type="submit" class="w-full rounded-2xl bg-[#FF6B8A] py-2.5 text-sm font-bold text-white hover:opacity-95 transition">解鎖評審模式</button>
+        <button id="pinSubmitBtn" type="submit" class="w-full rounded-2xl clay-btn bg-[#FF6B8A] py-2.5 text-sm font-bold text-white keep-white hover:opacity-95 transition">解鎖評審模式</button>
       </form>
       <p id="pinHintWrap" class="text-center text-[10px] text-[#B6A9BD]/80">暗號僅儲存雜湊值，連歌手都看不到喔！</p>
     </div>
@@ -466,8 +570,58 @@
           <label class="block text-xs text-[#B6A9BD] mb-1">點歌備註（選填）</label>
           <textarea id="reqNoteInput" rows="2" placeholder="例如：我想聽副歌就好～" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#FF6B8A]"></textarea>
         </div>
-        <button type="submit" class="w-full rounded-2xl bg-[#FF6B8A] py-3 text-sm font-bold text-white">送出點歌許願 🎤</button>
+        <button type="submit" class="w-full rounded-2xl clay-btn bg-[#FF6B8A] py-3 text-sm font-bold text-white keep-white">送出點歌許願 🎤</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Pure-Listen Reaction Modal (for Bo's songs) -->
+  <div id="reactionModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#1F1926] border border-white/10 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">給小波留個純聽感想</h3>
+          <p id="reactionSongName" class="text-xs text-[#B6A9BD]"></p>
+        </div>
+        <button id="closeReactionModalBtn" type="button" class="rounded-xl p-2 bg-white/5 hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="reactionForm" class="space-y-3.5">
+        <label class="flex items-center justify-center gap-2 rounded-2xl bg-[#FEE4E2] border-2 border-[#FCA5A5] px-4 py-3 cursor-pointer">
+          <input id="reactionLikeInput" type="checkbox" class="w-4 h-4 accent-[#F04438]" />
+          <span class="text-sm font-bold text-[#E53935]">❤️ 好喜歡這首，給妳一顆愛心！</span>
+        </label>
+        <div>
+          <label class="block text-xs text-[#B6A9BD] mb-1">想對她說的一句話（不評分、不算積分）</label>
+          <textarea id="reactionNoteInput" rows="2" placeholder="例如：這段副歌超甜，循環播放中♪" class="w-full rounded-xl bg-[#141019] border border-white/10 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#FF6B8A]"></textarea>
+        </div>
+        <button type="submit" class="clay-btn w-full rounded-2xl bg-[#FF6B8A] py-3 text-sm font-bold text-white keep-white">送出愛心與感想</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mystery Bonus Scratch Card Modal -->
+  <div id="scratchModal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/60 p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-[#1F1926] border border-white/10 p-5 text-center space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="text-left">
+          <h3 class="text-base font-bold">🎁 刮開冰雪神秘盲盒</h3>
+          <p class="text-xs text-[#B6A9BD]">用手指或滑鼠刮開霜層揭曉內容！</p>
+        </div>
+        <button id="closeScratchModalBtn" type="button" class="rounded-xl p-1.5 bg-white/5 hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="relative w-full h-40 rounded-2xl overflow-hidden border-2 border-[#CBE4F4] bg-gradient-to-br from-[#FEF3C7] via-[#FFFFFF] to-[#E7F4FC] flex flex-col items-center justify-center px-4 select-none">
+        <div id="scratchRevealTitle" class="text-lg font-bold text-[#1E293B]"></div>
+        <div id="scratchRevealDesc" class="text-xs text-[#5C7285] mt-1.5"></div>
+        <canvas id="scratchCanvas" class="absolute inset-0 w-full h-full touch-none cursor-crosshair"></canvas>
+      </div>
+      <div class="flex gap-2">
+        <button id="revealAllScratchBtn" type="button" class="flex-1 rounded-xl bg-white/10 hover:bg-white/15 py-2.5 text-xs font-bold text-[#FAF6F2]">一鍵全刮開</button>
+        <button id="doneScratchBtn" type="button" class="clay-btn flex-1 rounded-xl bg-[#FF6B8A] py-2.5 text-xs font-bold text-white keep-white">收下獎勵 🎉</button>
+      </div>
     </div>
   </div>
 
@@ -482,7 +636,9 @@
       SUPABASE_URL: 'https://xlzsiojftwzykhzavhsr.supabase.co',       // 例如: 'https://abcdefg.supabase.co'
       SUPABASE_ANON_KEY: 'sb_publishable_ElEwsgmhpMb5JbGImTvL-w_mUXMra_-',  // 例如: 'sb_publishable_...' 或舊版 anon key
       STORAGE_BUCKET: 'songs-audio',
-      ENTRY_CODE: '0922'      // 兩人專屬包廂通關密碼（填空字串 '' 可關閉門禁）
+      ENTRY_CODE: '0922',     // 兩人專屬包廂通關密碼（填空字串 '' 可關閉門禁）
+      MASCOT_URL: '',         // 可選：填入你想替換的企鵝／吉祥物圖片網址或相對路徑（如 './mascot.png'），留空則使用內建可愛小企鵝插畫
+      NOTIFY_WEBHOOK_URL: ''  // 可選：即時通知中繼網址（建議填 Google Apps Script / Supabase Edge Function 代理 URL，切勿直接放含密碼的私密 Webhook）
     };
 
     // State
@@ -501,6 +657,8 @@
     let bonuses = [];
     let redemptions = [];
     let songRequests = [];
+    let songReactions = [];
+    let reactingSongId = null;
     let fulfillingRequestId = null;
 
     // Starter demo data (only used when Supabase keys are not yet configured)
@@ -591,12 +749,60 @@
     }
 
     let toastTimer = null;
+    // Original cute clay-style arctic penguin SVG (or custom APP_CONFIG.MASCOT_URL image)
+    const DEFAULT_PENGUIN_SVG = `
+      <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="Penguin Mascot">
+        <rect width="100" height="100" fill="#E7F4FC"/>
+        <ellipse cx="50" cy="96" rx="48" ry="18" fill="#FFFFFF"/>
+        <ellipse cx="22" cy="64" rx="9" ry="18" transform="rotate(18 22 64)" fill="#222C3A"/>
+        <ellipse cx="78" cy="64" rx="9" ry="18" transform="rotate(-18 78 64)" fill="#222C3A"/>
+        <ellipse cx="50" cy="60" rx="28" ry="32" fill="#222C3A"/>
+        <ellipse cx="50" cy="64" rx="20" ry="24" fill="#FFFFFF"/>
+        <ellipse cx="38" cy="90" rx="10" ry="5.5" fill="#F04438"/>
+        <ellipse cx="62" cy="90" rx="10" ry="5.5" fill="#F04438"/>
+        <circle cx="34" cy="48" r="4.5" fill="#FCA5A5" opacity="0.8"/>
+        <circle cx="66" cy="48" r="4.5" fill="#FCA5A5" opacity="0.8"/>
+        <circle cx="39" cy="41" r="4.2" fill="#111827"/>
+        <circle cx="40.3" cy="39.7" r="1.4" fill="#FFFFFF"/>
+        <circle cx="61" cy="41" r="4.2" fill="#111827"/>
+        <circle cx="62.3" cy="39.7" r="1.4" fill="#FFFFFF"/>
+        <ellipse cx="50" cy="49" rx="9.5" ry="6" fill="#F04438"/>
+        <ellipse cx="50" cy="47.2" rx="6" ry="2.2" fill="#FB7185" opacity="0.7"/>
+        <path d="M23 39 A27 27 0 0 1 77 39" fill="none" stroke="#0EA5E9" stroke-width="5" stroke-linecap="round"/>
+        <rect x="17" y="34" width="10" height="15" rx="5" fill="#FACC15" stroke="#0EA5E9" stroke-width="2"/>
+        <rect x="73" y="34" width="10" height="15" rx="5" fill="#FACC15" stroke="#0EA5E9" stroke-width="2"/>
+      </svg>`;
+
+    function applyMascot() {
+      const custom = String(APP_CONFIG.MASCOT_URL || '').trim();
+      const html = custom
+        ? `<img src="${escapeHtml(custom)}" alt="Mascot" class="w-full h-full object-cover" />`
+        : DEFAULT_PENGUIN_SVG;
+      ['gateMascotSlot', 'headerMascotSlot', 'vinylMascotSlot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // Optional fire-and-forget notification webhook (use a proxy URL in production)
+    function sendNotify(message) {
+      const url = String(APP_CONFIG.NOTIFY_WEBHOOK_URL || '').trim();
+      if (!url || !isLive) return;
+      try {
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: `[Sing Songs To Bobo] ${message}`, text: `[Sing Songs To Bobo] ${message}` })
+        }).catch(() => {});
+      } catch {}
     }
 
     function setupSupabase() {
@@ -630,13 +836,14 @@
         return;
       }
       try {
-        const [sRes, rRes, bRes, redRes, setRes, reqRes] = await Promise.all([
+        const [sRes, rRes, bRes, redRes, setRes, reqRes, reactRes] = await Promise.all([
           supabaseClient.from('songs').select('*').order('created_at', { ascending: false }),
           supabaseClient.from('ratings').select('*').order('rated_at', { ascending: true }),
           supabaseClient.from('bonuses').select('*').order('cost_points', { ascending: true }),
           supabaseClient.from('redemptions').select('*').order('redeemed_at', { ascending: false }),
           supabaseClient.from('app_settings').select('value').eq('key', 'judge_pin_hash').maybeSingle(),
-          supabaseClient.from('song_requests').select('*').order('created_at', { ascending: false })
+          supabaseClient.from('song_requests').select('*').order('created_at', { ascending: false }),
+          supabaseClient.from('song_reactions').select('*')
         ]);
         if (sRes.error) throw sRes.error;
         if (rRes.error) throw rRes.error;
@@ -649,11 +856,16 @@
         redemptions = redRes.data || [];
         judgePinHash = (!setRes.error && setRes.data?.value) ? setRes.data.value : null;
         songRequests = (!reqRes.error && reqRes.data) ? reqRes.data : [];
+        songReactions = (!reactRes.error && reactRes.data) ? reactRes.data : [];
         renderAll();
       } catch (err) {
         console.error(err);
         showToast('讀取雲端失敗，請檢查金鑰與資料表權限');
       }
+    }
+
+    function getSongReaction(songId) {
+      return songReactions.find(x => x.song_id === songId) || null;
     }
 
     function getSongLatestRating(songId) {
@@ -737,15 +949,19 @@
         label.textContent = role === 'judge' ? '還沒設定 Bonus，快去許願池新增！' : '等待小波設定第一個 Bonus 🎁';
         text.textContent = `${available} pt`;
         bar.style.width = '0%';
-      } else if (available >= next.cost_points) {
-        label.textContent = `已可兌換：${next.title}`;
-        text.textContent = `${available} / ${next.cost_points} pt`;
-        bar.style.width = '100%';
       } else {
-        const diff = next.cost_points - available;
-        label.textContent = `再 ${diff} 分解鎖：${next.title}`;
-        text.textContent = `${available} / ${next.cost_points} pt`;
-        bar.style.width = `${Math.min(100, Math.round((available / next.cost_points) * 100))}%`;
+        const isHiddenMystery = next.is_mystery && !(role === 'judge' && judgeUnlocked);
+        const displayName = isHiddenMystery ? '神秘盲盒 🎁' : next.title;
+        if (available >= next.cost_points) {
+          label.textContent = `已可兌換：${displayName}`;
+          text.textContent = `${available} / ${next.cost_points} pt`;
+          bar.style.width = '100%';
+        } else {
+          const diff = next.cost_points - available;
+          label.textContent = `再 ${diff} 分解鎖：${displayName}`;
+          text.textContent = `${available} / ${next.cost_points} pt`;
+          bar.style.width = `${Math.min(100, Math.round((available / next.cost_points) * 100))}%`;
+        }
       }
     }
 
@@ -809,14 +1025,19 @@
               </div>
             </div>
             ${r?.comment ? `<div class="mt-2.5 rounded-xl bg-[#141019]/70 px-3 py-2 text-xs text-[#FAF6F2]/90 border border-white/5">${r.sticker ? `<span class="text-[#FF6B8A] font-semibold mr-1.5">#${escapeHtml(r.sticker)}</span>` : ''}${escapeHtml(r.comment)}</div>` : ''}
+            ${isBo && getSongReaction(song.id) ? (() => { const rx = getSongReaction(song.id); return `<div class="mt-2.5 rounded-xl bg-[#FEE4E2]/70 px-3 py-2 text-xs text-[#1E293B] border border-[#FCA5A5]/60">${rx.liked ? '<span class="mr-1">❤️</span>' : ''}${escapeHtml(rx.note || '給這首獻唱點了一顆愛心！')}</div>`; })() : ''}
             <div class="mt-3 flex gap-2">
               <button type="button" data-play="${escapeHtml(song.id)}" class="flex-1 rounded-xl bg-white/8 hover:bg-white/15 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                 <i data-lucide="play" class="w-3.5 h-3.5 text-[#FF6B8A]"></i>播放
               </button>
               ${isBo
-                ? `<div class="flex-1 rounded-xl bg-[#5CE1B8]/10 py-2 text-xs text-[#5CE1B8] font-medium flex items-center justify-center gap-1">
-                    <i data-lucide="headphones" class="w-3.5 h-3.5"></i>純享不用評分
-                  </div>`
+                ? (role === 'judge' && judgeUnlocked
+                    ? `<div class="flex-1 rounded-xl bg-[#5CE1B8]/10 py-2 text-xs text-[#5CE1B8] font-medium flex items-center justify-center gap-1">
+                        <i data-lucide="headphones" class="w-3.5 h-3.5"></i>純享不用評分
+                      </div>`
+                    : `<button type="button" data-react="${escapeHtml(song.id)}" class="flex-1 rounded-xl bg-[#FEE4E2] hover:bg-[#FECDD3] py-2 text-xs text-[#E53935] font-bold flex items-center justify-center gap-1 transition">
+                        <span>${getSongReaction(song.id)?.liked ? '❤️' : '🤍'}</span><span>${getSongReaction(song.id) ? '更新純聽感想' : '給愛心留感想'}</span>
+                      </button>`)
                 : (role === 'judge' && judgeUnlocked
                     ? `<button type="button" data-rate="${escapeHtml(song.id)}" class="flex-1 rounded-xl bg-[#FF6B8A]/90 hover:bg-[#FF6B8A] py-2 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition">
                         <i data-lucide="star" class="w-3.5 h-3.5"></i>${r ? '重新評分' : '去評分'}
@@ -835,6 +1056,9 @@
       });
       container.querySelectorAll('[data-rate]').forEach(btn => {
         btn.addEventListener('click', () => openRateModal(btn.dataset.rate));
+      });
+      container.querySelectorAll('[data-react]').forEach(btn => {
+        btn.addEventListener('click', () => openReactionModal(btn.dataset.react));
       });
     }
 
@@ -936,7 +1160,7 @@
             </div>
             <div class="mt-3 flex gap-2">
               ${!done && !isJudge
-                ? `<button type="button" data-sing-req="${escapeHtml(req.id)}" class="flex-1 rounded-xl bg-[#F7B955] text-[#141019] py-2 text-xs font-bold hover:opacity-90 transition">🎤 去唱這首</button>`
+                ? `<button type="button" data-sing-req="${escapeHtml(req.id)}" class="flex-1 rounded-xl clay-amber bg-[#F7B955] text-[#1E293B] py-2 text-xs font-bold hover:opacity-90 transition">🎤 去唱這首</button>`
                 : ''
               }
               <button type="button" data-toggle-req="${escapeHtml(req.id)}" class="flex-1 rounded-xl bg-white/8 hover:bg-white/15 py-2 text-xs font-semibold text-[#FAF6F2] transition">
@@ -1002,6 +1226,7 @@
       }
       closeRequestModal();
       showToast(`已許願「${payload.title}」🎤`);
+      sendNotify(`小波許願點歌：「${payload.title}」`);
       if (window.confetti) window.confetti({ particleCount: 40, spread: 55, origin: { y: 0.7 } });
     }
 
@@ -1032,10 +1257,14 @@
         return;
       }
 
+      let mysteryIdx = 0;
       container.innerHTML = bonuses.map(b => {
         const canAfford = available >= b.cost_points && b.is_active;
-        const descText = b.is_mystery && role === 'singer'
-          ? '🎁 神秘盲盒內容，兌換後才能揭曉！'
+        const hideMystery = b.is_mystery && !(role === 'judge' && judgeUnlocked);
+        if (b.is_mystery) mysteryIdx += 1;
+        const titleText = hideMystery ? `神秘盲盒 #${mysteryIdx}` : b.title;
+        const descText = hideMystery
+          ? '🎁 標題與內容已隱藏，兌換後才會揭曉！'
           : (b.description || '無額外說明');
         return `
           <article class="glass rounded-2xl p-4">
@@ -1045,7 +1274,7 @@
                   ${b.is_mystery ? `<span class="rounded-full bg-[#F7B955]/15 text-[#F7B955] px-2 py-0.5 text-[10px] font-semibold">盲盒</span>` : ''}
                   ${!b.is_active ? `<span class="rounded-full bg-white/10 text-[#B6A9BD] px-2 py-0.5 text-[10px]">已暫停</span>` : ''}
                 </div>
-                <h3 class="text-sm font-bold">${escapeHtml(b.title)}</h3>
+                <h3 class="text-sm font-bold">${escapeHtml(titleText)}</h3>
                 <p class="text-xs text-[#B6A9BD] mt-0.5">${escapeHtml(descText)}</p>
               </div>
               <div class="shrink-0 text-right">
@@ -1153,12 +1382,14 @@
           datasets: [{
             label: '得分',
             data: data.length ? data : [0],
-            borderColor: '#FF6B8A',
-            backgroundColor: 'rgba(255, 107, 138, 0.2)',
+            borderColor: '#F04438',
+            backgroundColor: 'rgba(14, 165, 233, 0.16)',
             tension: 0.35,
             fill: true,
-            pointRadius: 5,
-            pointBackgroundColor: '#F7B955'
+            pointRadius: 6,
+            pointBackgroundColor: '#FACC15',
+            pointBorderColor: '#FFFFFF',
+            pointBorderWidth: 2
           }]
         },
         options: {
@@ -1166,8 +1397,8 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#B6A9BD', font: { size: 10 } } },
-            x: { grid: { display: false }, ticks: { color: '#B6A9BD', font: { size: 10 } } }
+            y: { min: 0, max: 100, grid: { color: 'rgba(14,165,233,0.14)' }, ticks: { color: '#5C7285', font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { color: '#5C7285', font: { size: 10 } } }
           }
         }
       });
@@ -1255,7 +1486,8 @@
 
       closeRateModal();
       const total = payload.score_pitch + payload.score_emotion + payload.score_vibe;
-      showToast(`評分完成！獲得 ${total} 分 🎉`);
+      showToast(`Noot Noot！評分完成，獲得 ${total} 分 🎉`);
+      sendNotify(`小波剛評完一首歌，給了 ${total} 分！`);
       if (window.confetti) window.confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
     }
 
@@ -1312,6 +1544,127 @@
       showToast('已更新 Bonus 許願池');
     }
 
+    function openReactionModal(songId) {
+      const song = songs.find(s => s.id === songId);
+      if (!song || song.uploader !== 'judge') return;
+      reactingSongId = songId;
+      const existing = getSongReaction(songId);
+      document.getElementById('reactionSongName').textContent = `${song.title} ${song.artist ? '- ' + song.artist : ''}`;
+      document.getElementById('reactionLikeInput').checked = existing ? !!existing.liked : true;
+      document.getElementById('reactionNoteInput').value = existing?.note || '';
+      const m = document.getElementById('reactionModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeReactionModal() {
+      const m = document.getElementById('reactionModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function handleReactionSubmit(ev) {
+      ev.preventDefault();
+      if (!reactingSongId) return;
+      const payload = {
+        song_id: reactingSongId,
+        liked: document.getElementById('reactionLikeInput').checked,
+        note: document.getElementById('reactionNoteInput').value.trim(),
+        updated_at: new Date().toISOString()
+      };
+      const existing = getSongReaction(reactingSongId);
+      if (isLive && supabaseClient) {
+        const res = existing
+          ? await supabaseClient.from('song_reactions').update(payload).eq('id', existing.id)
+          : await supabaseClient.from('song_reactions').insert([payload]);
+        if (res.error) {
+          showToast('儲存感想失敗：請確認已建立 song_reactions 資料表');
+          return;
+        }
+        await loadAllData();
+      } else {
+        if (existing) {
+          songReactions = songReactions.map(r => r.song_id === reactingSongId ? { ...existing, ...payload } : r);
+        } else {
+          songReactions.push({ id: 'demo-rx-' + Date.now(), ...payload });
+        }
+        renderAll();
+      }
+      closeReactionModal();
+      showToast('Noot Noot！已送出給小波的純聽感想 ❤️');
+      sendNotify(`歌手對小波獻唱留下了純聽感想${payload.liked ? ' ❤️' : ''}`);
+      if (payload.liked && window.confetti) window.confetti({ particleCount: 40, spread: 55, origin: { y: 0.7 } });
+    }
+
+    // Canvas Frost Scratch Card for Mystery Bonuses
+    let scratchCleared = false;
+    function openScratchModal(bonus) {
+      scratchCleared = false;
+      document.getElementById('scratchRevealTitle').textContent = bonus.title;
+      document.getElementById('scratchRevealDesc').textContent = bonus.description || '恭喜解鎖神秘獎勵！';
+      const modal = document.getElementById('scratchModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const canvas = document.getElementById('scratchCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(240, Math.round(rect.width));
+      canvas.height = Math.max(140, Math.round(rect.height));
+      const ctx = canvas.getContext('2d');
+      ctx.globalCompositeOperation = 'source-over';
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#B9E2F5');
+      grad.addColorStop(0.5, '#E2F2FB');
+      grad.addColorStop(1, '#9FD4EE');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0369A1';
+      ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('❄️ 在這裡刮開神秘盲盒 ❄️', canvas.width / 2, canvas.height / 2);
+
+      let drawing = false;
+      function scratchAt(clientX, clientY) {
+        if (scratchCleared) return;
+        const r = canvas.getBoundingClientRect();
+        const x = (clientX - r.left) * (canvas.width / r.width);
+        const y = (clientY - r.top) * (canvas.height / r.height);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      function checkPercent() {
+        if (scratchCleared) return;
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0;
+        for (let i = 3; i < img.length; i += 16) {
+          if (img[i] === 0) cleared++;
+        }
+        const total = img.length / 16;
+        if (cleared / total > 0.42) revealAllScratch();
+      }
+      canvas.onpointerdown = (e) => { drawing = true; scratchAt(e.clientX, e.clientY); };
+      canvas.onpointermove = (e) => { if (!drawing) return; scratchAt(e.clientX, e.clientY); };
+      canvas.onpointerup = () => { if (!drawing) return; drawing = false; checkPercent(); };
+      canvas.onpointercancel = () => { drawing = false; };
+    }
+
+    function revealAllScratch() {
+      scratchCleared = true;
+      const canvas = document.getElementById('scratchCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (window.confetti) window.confetti({ particleCount: 95, spread: 85, origin: { y: 0.6 } });
+    }
+
+    function closeScratchModal() {
+      const modal = document.getElementById('scratchModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     let isRedeeming = false;
     async function redeemBonus(bonusId) {
       if (isRedeeming) return;
@@ -1345,8 +1698,13 @@
       } finally {
         isRedeeming = false;
       }
-      if (window.confetti) window.confetti({ particleCount: 90, spread: 80, origin: { y: 0.65 } });
-      showToast(`🎉 已申請兌換「${b.title}」！`);
+      sendNotify(`申請兌換 Bonus：「${b.title}」（扣除 ${b.cost_points} pt）`);
+      if (b.is_mystery) {
+        openScratchModal(b);
+      } else if (window.confetti) {
+        window.confetti({ particleCount: 90, spread: 80, origin: { y: 0.65 } });
+      }
+      showToast(b.is_mystery ? 'Noot Noot！快刮開盲盒揭曉獎勵 🎁' : `Noot Noot！已申請兌換「${b.title}」🎁`);
     }
 
     async function toggleRedemptionStatus(rdId) {
@@ -1431,7 +1789,8 @@
         document.getElementById('fileNameLabel').textContent = '點擊選擇手機錄音檔';
         document.getElementById('uploadPreviewAudio').classList.add('hidden');
         switchTab('songs');
-        showToast((role === 'judge' && judgeUnlocked) ? '已發布小波獻唱，純享聆聽中 ♪' : '新歌已發布，快請小波來評分！');
+        showToast((role === 'judge' && judgeUnlocked) ? 'Noot Noot！已發布小波獻唱，純享聆聽中 ♪' : 'Noot Noot！新歌已發布，快請小波來評分！');
+        sendNotify((role === 'judge' && judgeUnlocked) ? `小波分享了新歌「${title}」♪` : `有新錄音「${title}」可以評分囉！`);
       } catch (err) {
         console.error(err);
         showToast('上傳失敗：' + (err.message || '請確認 Storage Bucket 設定'));
@@ -1538,7 +1897,7 @@
             role = 'judge';
             closePinModal();
             renderAll();
-            showToast('已解鎖評審模式 👩‍⚖️');
+            showToast('Noot Noot！已解鎖評審模式 🐧');
           } else {
             errEl.textContent = '暗號不對喔，只有小波本人才知道！';
             errEl.classList.remove('hidden');
@@ -1617,11 +1976,19 @@
       });
       document.getElementById('uploadForm').addEventListener('submit', handleUploadSubmit);
 
+      // Reaction & Scratch modals
+      document.getElementById('closeReactionModalBtn').addEventListener('click', closeReactionModal);
+      document.getElementById('reactionForm').addEventListener('submit', handleReactionSubmit);
+      document.getElementById('closeScratchModalBtn').addEventListener('click', closeScratchModal);
+      document.getElementById('doneScratchBtn').addEventListener('click', closeScratchModal);
+      document.getElementById('revealAllScratchBtn').addEventListener('click', revealAllScratch);
+
       // Request modal
       document.getElementById('openAddRequestBtn').addEventListener('click', openRequestModal);
       document.getElementById('closeRequestModalBtn').addEventListener('click', closeRequestModal);
       document.getElementById('requestForm').addEventListener('submit', handleRequestSubmit);
 
+      applyMascot();
       setupSupabase();
 
       // Entry gate (lightweight shared passcode check)
@@ -1670,7 +2037,7 @@
           document.getElementById('entryGate').classList.remove('flex');
           document.getElementById('entryCodeError').classList.add('hidden');
           await loadAllData();
-          showToast('歡迎進入專屬包廂 🎧');
+          showToast('Noot Noot！歡迎進入企鵝冰雪包廂 🐧');
         } else {
           document.getElementById('entryCodeError').classList.remove('hidden');
           document.getElementById('entryCodeInput').value = '';
